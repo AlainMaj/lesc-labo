@@ -12,17 +12,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
 header{background:var(--deep);color:#fff;padding:36px max(5vw,16px) 32px;position:relative;overflow:hidden}
 header svg{position:absolute;right:0;top:0;height:100%;width:min(50vw,560px);opacity:.5;pointer-events:none}
-.kicker{color:var(--amb);font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;position:relative}
+.kicker{color:#ffc04d99;font-weight:600;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px;position:relative}
+.kicker a{color:var(--amb);text-decoration:none}
+.kicker a:hover{text-decoration:underline}
 h1{font:600 clamp(30px,5vw,46px)/1.1 Sora,system-ui,sans-serif;margin:0;position:relative;letter-spacing:-.02em}
 header p{color:#bcd3ee;margin:10px 0 0;max-width:56ch;position:relative}
 main{max-width:960px;margin:0 auto;padding:32px max(5vw,16px) 48px}
-section{margin-bottom:36px}
-h2{font:600 24px/1.2 Sora,system-ui,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
-section>p{color:var(--mut);margin:0 0 16px}
+h2{font:600 22px/1.2 Sora,system-ui,sans-serif;margin:0 0 14px;letter-spacing:-.01em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 a.card{display:block;text-decoration:none;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:18px 20px;transition:border-color .15s,transform .15s}
 a.card:hover,a.card:focus-visible{border-color:var(--wave);transform:translateY(-2px)}
-a.card b{display:block;font:600 21px Sora,system-ui,sans-serif;color:var(--wave);margin-bottom:4px}
+a.card b{display:block;font:600 22px Sora,system-ui,sans-serif;color:var(--wave);margin-bottom:4px}
 a.card span{color:var(--mut);font-size:15px}
 </style>
 </head>
@@ -31,20 +31,15 @@ a.card span{color:var(--mut);font-size:15px}
 <svg viewBox="0 0 560 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#5aa9ff" stroke-width="1.4"><path d="M0 70 Q35 40 70 70 T140 70 T210 70 T280 70 T350 70 T420 70 T490 70 T560 70"/><path d="M0 115 Q45 80 90 115 T180 115 T270 115 T360 115 T450 115 T540 115" stroke="#ffc04d" opacity=".8"/><circle cx="470" cy="180" r="30"/><circle cx="470" cy="180" r="60" opacity=".6"/><circle cx="470" cy="180" r="90" opacity=".35"/></g></svg>
 <p class="kicker">Physique</p>
 <h1>LESC – Labo interactif</h1>
-<p>Simulations, explications et quiz pour comprendre en manipulant. Choisis le thème, puis ta classe.</p>
+<p>Simulations, explications et quiz pour comprendre en manipulant. Choisis d'abord ta classe.</p>
 </header>
 <main>
-
-<!-- Un thème = une <section>. Une classe = une carte <a class="card">. -->
-<section>
-<h2>Ondes</h2>
-<p>Propagation, longueur d'onde, superposition, ondes stationnaires…</p>
+<h2>Ma classe</h2>
+<!-- Une classe = une carte <a class="card">. La page de la classe se trouve dans le dossier du même nom. -->
 <div class="grid">
-<a class="card" href="ondes/1c/"><b>1C</b><span>Ondes et lumière : propagation, superposition, ondes stationnaires, interférences, diffraction, réseau</span></a>
-<a class="card" href="ondes/1ci/"><b>1CI</b><span>Ondes : propagation, longueur d'onde, superposition, corde de Melde</span></a>
+<a class="card" href="1c/"><b>1C</b><span>Ondes et lumière</span></a>
+<a class="card" href="1ci/"><b>1CI</b><span>Ondes</span></a>
 </div>
-</section>
-
 </main>
 </body>
 </html>

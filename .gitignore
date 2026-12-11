@@ -1,0 +1,7 @@
+# Lehrbücher und Kapitel (PDF, Word, Scans) NIE ins öffentliche Repo: Urheberrecht.
+*.pdf
+*.PDF
+*.doc
+*.docx
+quellen/
+.DS_Store

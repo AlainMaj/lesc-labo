@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ondes (1CI) – LESC Labo interactif</title>
+<meta name="claude:search" content="Laboratoire interactif de physique sur les ondes mécaniques, en français, pour des élèves du secondaire. On y manipule des simulations animées : propagation sur une corde, longueur d'onde et équation d'onde, superposition et réflexion, corde de Melde et instruments à cordes. Chaque onglet propose des curseurs, des mesures et des questions corrigées, ainsi qu'un quiz final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, clear, a lab bench students play with
+   IDEA a ripple tank / optics bench: each tab is one experiment on the table
+   PICTURE the live simulation of each tab, large, driven by every slider
+   COLOUR white or night ground, deep sea blue header, wave blue, amber 2nd wave, laser red accent
+   TYPE Sora for titles, Inter for text, STIX Two for formulas
+   LAYOUT header + tab row; per tab: simulation left, controls+readouts right; notes and questions below; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1120);--ink:light-dark(#0d1b2a,#e7eef6);--mut:light-dark(#4f6276,#9db0c4);--pan:light-dark(#eef4fa,#111b2d);--line:light-dark(#cfdbe7,#26364f);--wave:light-dark(#1561c4,#5aa9ff);--w2:light-dark(#d97f00,#ffc04d);--acc:light-dark(#d92a3a,#ff6b78);--ok:light-dark(#0f7b4f,#46d39a);--stage:light-dark(#f7fafd,#0d1628);--deep:#0c2c52}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{background:var(--deep);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
+.top .brand{position:relative;color:#ffc04d99;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.top .brand a{color:#ffc04d;text-decoration:none}
+.top .brand a:hover{text-decoration:underline}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:600}
+.top p{margin:6px 0 16px;color:#bcd3ee;max-width:60ch}
+.top svg.deco{position:absolute;right:0;top:0;height:100%;width:min(46vw,560px);opacity:.55;pointer-events:none}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 14px;position:relative;scrollbar-width:thin}
+nav.tabs a{flex:none;color:#d6e6fa;text-decoration:none;padding:10px 14px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid #ffffff2e}
+nav.tabs a:hover{background:#ffffff1a}
+nav.tabs a[aria-current=page]{background:#fff;color:var(--deep);border-color:#fff}
+nav.tabs a:focus-visible{outline:3px solid #ffc04d;outline-offset:2px}
+@media(min-width:900px){.top{position:sticky;top:-120px;z-index:5}}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 60px}
+.sec[hidden]{display:none}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:16px}
+.hd h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+.hd p{margin:0;color:var(--mut);max-width:70ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:12px}
+.stage{position:relative;height:clamp(280px,38vw,430px);background:var(--stage);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+.stage.tall{height:clamp(380px,46vw,520px)}
+.stage.sm{height:clamp(170px,18vw,210px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{font-size:13px;color:var(--mut);margin:4px 2px 0}
+.panel{background:var(--pan);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+output,.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:32px;margin:2px 0 0;accent-color:var(--wave);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit}
+.seg button,.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true],.btn.pri{background:var(--wave);color:#fff;border-color:transparent}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--w2);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+dl.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dl.read dt{color:var(--mut)}
+dl.read dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.verdict{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--wave) 14%,transparent);font-weight:600;font-size:15px}
+.verdict.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.verdict.bad{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer}
+.chips button.on{border-color:var(--wave);color:var(--wave);font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 28px;margin-top:28px}
+.notes h3{font-size:19px;font-weight:600;margin:0 0 6px}
+.notes p,.notes li{max-width:68ch}
+.notes ul{padding-left:20px;margin:6px 0}
+.f{font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:21px;background:var(--pan);border-radius:10px;padding:10px 16px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.f i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.faq{margin-top:30px;background:var(--pan);border-radius:14px;padding:18px clamp(14px,2vw,24px)}
+.faq h3{font-size:19px;margin:0 0 4px}
+.faq>p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.faq input{width:100%;max-width:460px;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;padding:12px 4px;font-weight:600;list-style-position:outside;margin-left:18px}
+.faq summary:focus-visible{outline:3px solid var(--w2);outline-offset:2px}
+.faq details>div{padding:0 4px 14px 22px;max-width:74ch}
+.faq details>div p{margin:0 0 8px}
+.faq .try{color:var(--wave);font-weight:500}
+.faq .tg{font-size:13px;color:var(--mut);font-weight:500;margin-left:6px}
+.faq .none{color:var(--mut);padding:10px 4px}
+.qz{margin-top:30px}
+.qz>h3{font-size:19px;margin-bottom:10px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.q p{margin:0 0 10px;font-weight:500}
+.q .opts{display:grid;gap:6px}
+.q .opts button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;font-size:15px}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.q .opts button.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+.q .ex{margin:10px 0 0;font-size:15px;color:var(--mut)}
+.q .tag{font-size:13px;color:var(--mut);margin-bottom:4px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:18px}
+.score .big{font:600 clamp(34px,5vw,52px)/1 Sora,sans-serif;color:var(--wave)}
+input[type=number]{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.calc label{display:grid;gap:4px;font-size:14px}
+.calc input{width:100%}
+footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.f{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="deco" viewBox="0 0 560 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<g fill="none" stroke="#5aa9ff" stroke-width="1.4">
+<path d="M0 60 Q35 30 70 60 T140 60 T210 60 T280 60 T350 60 T420 60 T490 60 T560 60"/>
+<path d="M0 95 Q45 60 90 95 T180 95 T270 95 T360 95 T450 95 T540 95" stroke="#ffc04d" opacity=".8"/>
+<path d="M0 130 Q30 108 60 130 T120 130 T180 130 T240 130 T300 130 T360 130 T420 130 T480 130 T540 130"/>
+<circle cx="470" cy="170" r="22"/><circle cx="470" cy="170" r="44" opacity=".7"/><circle cx="470" cy="170" r="66" opacity=".5"/><circle cx="470" cy="170" r="88" opacity=".3"/>
+</g></svg>
+<div class="brand"><a href="https://alainmaj.github.io/lesc-labo/" target="_top">LESC – Labo interactif</a> › <a href="https://alainmaj.github.io/lesc-labo/1ci/" target="_top">1CI</a></div>
+<h1>Ondes</h1>
+<p>Laboratoire interactif : fais varier les paramètres, observe, mesure, puis vérifie ta compréhension.</p>
+<nav class="tabs" id="tabs" aria-label="Chapitres">
+<a href="#propagation">Propagation</a>
+<a href="#periodes">λ et T</a>
+<a href="#superposition">Superposition</a>
+<a href="#melde">Corde de Melde</a>
+<a href="#quiz">Quiz</a>
+</nav>
+</header>
+
+<div id="pal" hidden><span data-k="ink" style="color:var(--ink)"></span><span data-k="mut" style="color:var(--mut)"></span><span data-k="line" style="color:var(--line)"></span><span data-k="wave" style="color:var(--wave)"></span><span data-k="w2" style="color:var(--w2)"></span><span data-k="acc" style="color:var(--acc)"></span><span data-k="ok" style="color:var(--ok)"></span><span data-k="bg" style="color:var(--stage)"></span></div>
+
+<main>
+<!-- ========== PROPAGATION ========== -->
+<section class="sec" id="s-propagation" data-k="propagation">
+<div class="hd"><h2>Propagation d'un signal</h2><p>La déformation avance, la matière reste sur place. Suis le point rouge.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c1"></canvas></div><p class="cap">Deux détecteurs D₁ et D₂, distants de 5 m, chronomètrent le passage du signal. Extrémité droite amortie (pas de réflexion).</p></div>
+<aside class="panel">
+<div class="seg" id="g1-mode" role="group" aria-label="Type"><button data-v="T" aria-pressed="true">Transversal</button><button data-v="L" aria-pressed="false">Longitudinal</button></div>
+<div class="seg" id="g1-src" role="group" aria-label="Source"><button data-v="sig" aria-pressed="true">Signal unique</button><button data-v="onde" aria-pressed="false">Onde (sinusoïdale)</button></div>
+<div class="ctl"><label for="r1-c">Célérité c <output id="r1-c-o"></output></label><input type="range" id="r1-c" min="1" max="5" step="0.1" value="2"></div>
+<div class="ctl" id="w1-f"><label for="r1-f">Fréquence f <output id="r1-f-o"></output></label><input type="range" id="r1-f" min="0.3" max="2" step="0.05" value="0.8"></div>
+<div class="row"><button class="btn pri" id="b1-send">Envoyer un signal</button><button class="btn" id="b1-play"></button></div>
+<dl class="read" id="d1"></dl>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Ce qu'il faut retenir</h3>
+<p>Un <b>signal mécanique</b> est une déformation brève d'un milieu élastique (corde, ressort, air, eau). Chaque élément du milieu entraîne son voisin : la déformation se déplace de proche en proche, à partir de la source <i>S</i>.</p>
+<p>Aucune matière n'est transportée : chaque élément oscille autour de sa position d'équilibre puis y revient. Une <b>onde</b> est une suite de signaux émis à intervalles réguliers.</p>
+<ul><li><b>Transversal</b> : les éléments bougent perpendiculairement à la direction de propagation (corde, vague).</li><li><b>Longitudinal</b> : les éléments bougent dans la direction de propagation (ressort, son dans l'air).</li></ul></div>
+<div><h3>Célérité</h3>
+<p>La célérité <i>c</i> est la vitesse à laquelle la déformation avance. À ne pas confondre avec la vitesse d'un élément du milieu !</p>
+<div class="f"><span><i>c</i> = <span class="fr"><span>Δ<i>x</i></span><span>Δ<i>t</i></span></span></span><span>corde : <i>c</i> = √(<i>F</i> / <i>μ</i>)</span></div>
+<p><i>F</i> : tension (N), <i>μ</i> : masse linéique (kg/m). La célérité dépend du milieu et de son état, pas de la forme du signal. Dans un milieu homogène et isotrope, elle est la même partout et dans toutes les directions.</p>
+<div class="scroll"><table><thead><tr><th>Onde</th><th>Milieu</th><th>c (valeur approchée)</th></tr></thead><tbody>
+<tr><td>son</td><td>air à 0 °C</td><td class="n">331 m/s</td></tr><tr><td>son</td><td>air à 20 °C</td><td class="n">343 m/s</td></tr><tr><td>son</td><td>eau</td><td class="n">≈ 1 500 m/s</td></tr><tr><td>son</td><td>acier</td><td class="n">≈ 5 000 m/s</td></tr><tr><td>lumière</td><td>vide</td><td class="n">3,00·10⁸ m/s</td></tr><tr><td>lumière</td><td>verre</td><td class="n">≈ 2·10⁸ m/s</td></tr></tbody></table></div></div>
+<div><h3>Calculateur : célérité sur une corde</h3>
+<div class="calc"><label>Masse de la corde (g)<input type="number" id="k-m" value="8" step="0.1" min="0.1"></label><label>Longueur de la corde (m)<input type="number" id="k-L" value="2" step="0.1" min="0.1"></label><label>Masse suspendue (kg)<input type="number" id="k-M" value="2" step="0.1" min="0.01"></label></div>
+<div class="f" id="k-out" style="font-size:18px;display:block"></div></div>
+</div>
+<div class="faq" data-topic="propagation"></div>
+<div class="qz" data-topic="propagation"></div>
+</section>
+
+<!-- ========== PERIODES ========== -->
+<section class="sec" id="s-periodes" data-k="periodes" hidden>
+<div class="hd"><h2>Longueur d'onde, période, équation d'onde</h2><p>Une onde est périodique deux fois : dans le temps et dans l'espace.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c2a"></canvas></div><div class="stage sm"><canvas id="c2b"></canvas></div><p class="cap">En haut : photo de la corde à un instant (sinusoïde des espaces). En bas : élongation de M et N au cours du temps (sinusoïdes des temps).</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r2-f">Fréquence f <output id="r2-f-o"></output></label><input type="range" id="r2-f" min="0.2" max="2" step="0.05" value="0.5"></div>
+<div class="ctl"><label for="r2-c">Célérité c <output id="r2-c-o"></output></label><input type="range" id="r2-c" min="1" max="6" step="0.1" value="2"></div>
+<div class="ctl"><label for="r2-m">Position de M <output id="r2-m-o"></output></label><input type="range" id="r2-m" min="0" max="12" step="0.05" value="2"></div>
+<div class="ctl"><label for="r2-n">Position de N <output id="r2-n-o"></output></label><input type="range" id="r2-n" min="0" max="12" step="0.05" value="6"></div>
+<div class="seg" id="g2-dir" role="group" aria-label="Sens"><button data-v="1" aria-pressed="true">Vers les x positifs</button><button data-v="-1" aria-pressed="false">Vers les x négatifs</button></div>
+<button class="btn" id="b2-play"></button>
+<dl class="read" id="d2"></dl>
+<div class="verdict" id="v2"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Longueur d'onde</h3>
+<p>Pendant une période <i>T</i> de la source, l'onde avance d'une distance appelée <b>longueur d'onde</b> λ.</p>
+<div class="f"><span>λ = <i>c</i> · <i>T</i> = <span class="fr"><span><i>c</i></span><span><i>f</i></span></span></span><span><i>c</i> = λ · <i>f</i></span></div>
+<p><i>T</i> (et <i>f</i>) sont imposées par la source ; <i>c</i> est imposée par le milieu. λ dépend donc des deux. Essaie : change <i>f</i> et regarde ce qui varie… et ce qui ne varie pas.</p></div>
+<div><h3>Double périodicité</h3>
+<ul><li><b>Dans le temps</b> : un point donné refait le même mouvement toutes les <i>T</i> secondes.</li><li><b>Dans l'espace</b> : à un instant donné, la forme de la corde se répète tous les λ mètres.</li></ul>
+<div class="f" style="font-size:18px"><span>en phase : Δ<i>x</i> = <i>n</i> λ</span><span>opposition : Δ<i>x</i> = (2<i>n</i>+1) <span class="fr"><span>λ</span><span>2</span></span></span></div>
+<p>Place M et N avec les curseurs pour trouver des points en phase ou en opposition de phase.</p></div>
+<div><h3>Équation d'onde</h3>
+<p>Le point M d'abscisse <i>x</i> reproduit le mouvement de la source avec un retard Δ<i>t</i> = <i>x</i>/<i>c</i>. Si la source suit <i>y</i><sub>S</sub>(<i>t</i>) = <i>y</i><sub>m</sub> sin(ω<i>t</i> + φ), alors :</p>
+<div class="f"><span><i>y</i>(<i>x</i>,<i>t</i>) = <i>y</i><sub>m</sub> sin[2π(<span class="fr"><span><i>t</i></span><span><i>T</i></span></span> − <span class="fr"><span><i>x</i></span><span>λ</span></span>) + φ]</span></div>
+<p>Pour une onde qui se propage vers les <i>x</i> négatifs, le signe « − » devient « + ». Tous les points ont la même amplitude et la même période que la source : seul le retard change.</p></div>
+</div>
+<div class="faq" data-topic="periodes"></div>
+<div class="qz" data-topic="periodes"></div>
+</section>
+
+<!-- ========== SUPERPOSITION ========== -->
+<section class="sec" id="s-superposition" data-k="superposition" hidden>
+<div class="hd"><h2>Superposition et réflexion</h2><p>Deux signaux se croisent sans se gêner ; pendant le croisement, les élongations s'additionnent.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c3a"></canvas></div><div class="stage sm"><canvas id="c3b"></canvas></div><p class="cap">En haut : deux signaux qui se croisent (tirets : chaque signal seul ; trait épais : la corde réelle). En bas : réflexion au bout de la corde.</p></div>
+<aside class="panel">
+<div class="seg" id="g3-sgn" role="group" aria-label="Signes"><button data-v="1" aria-pressed="true">Même signe</button><button data-v="-1" aria-pressed="false">Signes contraires</button></div>
+<div class="ctl"><label for="r3-a">Amplitude du signal 2 <output id="r3-a-o"></output></label><input type="range" id="r3-a" min="0.2" max="1" step="0.05" value="1"></div>
+<div class="ctl"><label for="r3-t">Instant (glisser pour figer) <output id="r3-t-o"></output></label><input type="range" id="r3-t" min="0" max="7" step="0.02" value="0"></div>
+<div class="seg" id="g3-end" role="group" aria-label="Extrémité"><button data-v="-1" aria-pressed="true">Extrémité fixe</button><button data-v="1" aria-pressed="false">Extrémité libre</button></div>
+<button class="btn" id="b3-play"></button>
+<div class="verdict" id="v3"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Principe de superposition</h3>
+<p>Quand deux petits signaux se rencontrent en un point, l'élongation résultante est la somme algébrique des élongations que chacun produirait seul :</p>
+<div class="f"><span><i>y</i> = <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub></span></div>
+<ul><li>même signe : amplitude <i>y</i><sub>m1</sub> + <i>y</i><sub>m2</sub> (renforcement) ;</li><li>signes contraires : amplitude |<i>y</i><sub>m1</sub> − <i>y</i><sub>m2</sub>|, nulle si les amplitudes sont égales.</li></ul>
+<p>Après le croisement, chaque signal continue avec sa forme intacte.</p></div>
+<div><h3>Réflexion</h3>
+<ul><li><b>Extrémité fixe</b> : le signal revient retourné (changement de signe, déphasage de π).</li><li><b>Extrémité libre</b> : le signal revient du même côté (pas de déphasage).</li></ul></div>
+<div><h3>Conditions d'interférences</h3>
+<p>Des <b>interférences</b> stables apparaissent quand des ondes de même nature se superposent et sont <b>cohérentes</b> : leur déphasage reste constant. Pour des ondes sinusoïdales, il faut la même fréquence. Si le déphasage est nul, les sources sont dites <b>synchrones</b>.</p></div>
+</div>
+<div class="faq" data-topic="superposition"></div>
+<div class="qz" data-topic="superposition"></div>
+</section>
+
+<!-- ========== MELDE ========== -->
+<section class="sec" id="s-melde" data-k="melde" hidden>
+<div class="hd"><h2>Ondes stationnaires : la corde de Melde</h2><p>Règle la fréquence du vibreur jusqu'à voir des fuseaux nets.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c4"></canvas></div><p class="cap">Mouvement montré au ralenti, comme sous un stroboscope. N : nœud, V : ventre.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r4-f">Fréquence du vibreur f <output id="r4-f-o"></output></label><input type="range" id="r4-f" min="5" max="200" step="0.5" value="79"></div>
+<div class="ctl"><label for="r4-F">Tension F <output id="r4-F-o"></output></label><input type="range" id="r4-F" min="0.5" max="10" step="0.1" value="4"></div>
+<div class="ctl"><label for="r4-mu">Masse linéique μ <output id="r4-mu-o"></output></label><input type="range" id="r4-mu" min="0.5" max="6" step="0.1" value="1"></div>
+<div class="ctl"><label for="r4-L">Longueur utile L <output id="r4-L-o"></output></label><input type="range" id="r4-L" min="0.5" max="2" step="0.05" value="1.2"></div>
+<div><div class="cap" style="margin:0 0 6px">Aller à un harmonique :</div><div class="chips" id="h4"></div></div>
+<div class="row"><button class="btn" id="b4-strobe">Montrer les positions extrêmes</button><button class="btn" id="b4-play"></button></div>
+<dl class="read" id="d4"></dl>
+<div class="verdict" id="v4"></div>
+</aside>
+</div>
+<div class="hd" style="margin-top:36px"><h2 style="font-size:clamp(22px,2.4vw,28px)">Comment naissent les fuseaux ?</h2><p>Au ralenti : l'onde part du vibreur, se réfléchit à la poulie et revient retournée. Leur somme donne l'onde stationnaire.</p></div>
+<div class="lab">
+<div><div class="stage tall"><canvas id="c4x"></canvas></div><p class="cap">En haut : l'onde incidente seule. Au milieu : l'onde réfléchie seule. En bas : la corde réelle, somme des deux. Les pointillés marquent les nœuds dès que les deux ondes y sont présentes.</p></div>
+<aside class="panel">
+<div class="verdict" id="v4x"></div>
+<div><div class="cap" style="margin:0 0 6px">Nombre de fuseaux :</div><div class="chips" id="h4x"><button data-n="1">1</button><button data-n="2">2</button><button data-n="3" class="on">3</button><button data-n="4">4</button></div></div>
+<div class="ctl"><label for="r4x-s">Ralenti : durée d'une période <output id="r4x-s-o"></output></label><input type="range" id="r4x-s" min="1.5" max="8" step="0.5" value="4"></div>
+<div class="row"><button class="btn pri" id="b4x-play"></button><button class="btn" id="b4x-step">Avancer de T/8</button><button class="btn" id="b4x-re">Recommencer</button></div>
+<div class="row"><button class="btn" id="b4x-tr"></button></div>
+<dl class="read" id="d4x"></dl>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Étape 1 : l'onde incidente</h3><p>Le vibreur crée une onde progressive qui avance vers la poulie. Tant qu'elle est seule, chaque point de la corde oscille avec la même amplitude : rien de stationnaire.</p></div>
+<div><h3>Étape 2 : la réflexion</h3><p>À la poulie, la corde ne peut pas bouger (extrémité fixe). L'onde repart dans l'autre sens, retournée : une bosse revient en creux (déphasage de π). Là où l'onde réfléchie est arrivée, les deux ondes s'additionnent.</p></div>
+<div><h3>Étape 3 : la superposition</h3><p>Un point à la distance d de la poulie reçoit l'onde réfléchie avec un trajet supplémentaire de 2d. Si 2d vaut un nombre entier de λ, les deux ondes s'y annulent à chaque instant : c'est un <b>nœud</b>, tous les λ/2. À mi-chemin, elles s'ajoutent toujours : un <b>ventre</b>. Si L = n λ/2, le vibreur tombe sur un nœud et les fuseaux sont stables.</p></div>
+</div>
+<div class="notes">
+<div><h3>Ce qu'on observe</h3>
+<p>Un vibreur secoue une extrémité d'une corde tendue par une masse via une poulie. L'onde se réfléchit à la poulie et revient. Pour certains réglages seulement, la corde se partage en <b>fuseaux</b> immobiles : les <b>nœuds</b> ne bougent jamais, les <b>ventres</b> oscillent au maximum.</p>
+<p>Le nombre de fuseaux diminue si <i>F</i> augmente, augmente si <i>L</i> ou <i>f</i> augmente. Vérifie-le avec les curseurs !</p></div>
+<div><h3>Interprétation</h3>
+<p>L'onde incidente et l'onde réfléchie (même fréquence, même amplitude, sens opposés) interfèrent. Aux ventres elles arrivent toujours en phase (constructif), aux nœuds toujours en opposition (destructif). Les deux bouts sont des nœuds ; nœud–ventre = λ/4, nœud–nœud = λ/2.</p>
+<div class="f"><span><i>L</i> = <i>n</i> <span class="fr"><span>λ</span><span>2</span></span></span><span><i>f</i><sub><i>n</i></sub> = <span class="fr"><span><i>n</i></span><span>2<i>L</i></span></span>√(<span class="fr"><span><i>F</i></span><span><i>μ</i></span></span>) = <i>n</i> <i>f</i><sub>1</sub></span></div>
+<p><i>n</i> = nombre de fuseaux. <i>f</i><sub>1</sub> est la <b>fréquence fondamentale</b> (1er harmonique), les autres sont les harmoniques supérieurs.</p></div>
+<div><h3>Progressive ou stationnaire ?</h3>
+<div class="scroll"><table><thead><tr><th></th><th>Progressive</th><th>Stationnaire</th></tr></thead><tbody>
+<tr><td>Amplitude</td><td>la même partout</td><td>de 0 (nœud) au maximum (ventre)</td></tr>
+<tr><td>Mouvement</td><td>chaque point imite la source, avec retard</td><td>tous les points passent ensemble par 0 et par leurs extrêmes</td></tr>
+<tr><td>Vu de loin</td><td>la forme avance</td><td>la forme reste sur place</td></tr></tbody></table></div>
+<h3 style="margin-top:14px">Instruments à cordes</h3>
+<p>La hauteur du son est fixée par <i>f</i><sub>1</sub>, le timbre par le mélange des harmoniques. Tendre la corde rend le son plus aigu (on accorde ainsi), une corde plus lourde donne un son plus grave, une corde plus courte un son plus aigu.</p></div>
+</div>
+<div class="faq" data-topic="melde"></div>
+<div class="qz" data-topic="melde"></div>
+</section>
+
+<!-- ========== QUIZ ========== -->
+<section class="sec" id="s-quiz" data-k="quiz" hidden>
+<div class="hd"><h2>Quiz : tout le chapitre</h2><p>Une seule tentative compte par question. Les explications apparaissent après ta réponse.</p></div>
+<div class="score"><span class="big" id="sc">0 / 0</span><span id="sc-t" style="color:var(--mut)"></span><button class="btn" id="sc-r">Recommencer</button></div>
+<div class="qs" id="qall"></div>
+</section>
+</main>
+<footer>Simulations et textes créés pour ce cours. Les animations sont ralenties pour être visibles : les fréquences affichées sont les vraies valeurs physiques.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2;
+const P={};
+function pal(){for(const s of document.querySelectorAll('#pal span'))P[s.dataset.k]=getComputedStyle(s).color}
+pal();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',pal);
+new MutationObserver(pal).observe(document.documentElement,{attributes:true});
+const nf=(v,n=2)=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return{x,W:r.width,H:r.height}}
+function rng(id,st,key,f){const el=$('#'+id),o=$('#'+id+'-o');const up=()=>{st[key]=+el.value;if(o)o.textContent=f?f(+el.value):el.value;st.ch&&st.ch()};el.addEventListener('input',up);up();return{el,set:v=>{el.value=v;up()}}}
+function seg(id,st,key,cb){const box=$('#'+id);box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const y of box.children)y.setAttribute('aria-pressed',y===b);st[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;cb&&cb()})}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(id,st){const b=$('#'+id);const up=()=>b.textContent=st.run?'Pause':'Lecture';b.onclick=()=>{st.run=!st.run;up()};st.upPlay=up;up()}
+function line(x,pts,col,w=2,dash){x.beginPath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=w;pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([])}
+function txt(x,s,X,Y,col,al='left',sz=13,wt=500){x.font=`${wt} ${sz}px Inter,system-ui,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=P.bg;x.strokeText(s,X,Y);x.fillStyle=col;x.fillText(s,X,Y)}
+function dot(x,X,Y,r,col){x.beginPath();x.arc(X,Y,r,0,TAU);x.fillStyle=col;x.fill()}
+function arrow(x,x0,y0,x1,y1,col,w=1.5){line(x,[[x0,y0],[x1,y1]],col,w);const a=Math.atan2(y1-y0,x1-x0),h=8;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));x.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));x.closePath();x.fillStyle=col;x.fill()}
+function dbl(x,x0,x1,y,col,lab){arrow(x,(x0+x1)/2,y,x0,y,col);arrow(x,(x0+x1)/2,y,x1,y,col);if(lab)txt(x,lab,(x0+x1)/2,y-11,col,'center',14,600)}
+function setRead(id,rows){$(id).innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function axisX(x,X,y,max,step,unit,W){x.font='12px Inter,sans-serif';for(let v=0;v<=max+1e-9;v+=step){const p=X(v);line(x,[[p,y],[p,y+5]],P.mut,1);txt(x,nf(v,0)+(v===max?' '+unit:''),p,y+15,P.mut,v===max&&p>W-40?'right':'center',12,400)}}
+const mods={};let cur='propagation';
+
+/* ---------- 1 PROPAGATION ---------- */
+{
+const st={mode:'T',src:'sig',c:2,f:.8,t:0,run:!reduce,pulses:[.3],t0c:0};const PW=.8;
+const bump=s=>s>0&&s<PW?Math.sin(Math.PI*s/PW)**2:0;
+const u=X=>{if(st.src==='sig'){let v=0;for(const p of st.pulses)v+=bump(st.t-p-X/st.c);return v}const s=st.t-st.t0c-X/st.c;return s>0?Math.sin(TAU*st.f*s):0};
+rng('r1-c',st,'c',v=>nf(v,1)+' m/s');rng('r1-f',st,'f',v=>nf(v,2)+' Hz');
+const wf=$('#w1-f'),bs=$('#b1-send');
+const upSrc=()=>{wf.hidden=st.src!=='onde';bs.hidden=st.src!=='sig';if(st.src==='onde')st.t0c=st.t;else st.pulses=[st.t+.2]};
+seg('g1-mode',st,'mode');seg('g1-src',st,'src',upSrc);upSrc();play('b1-play',st);
+bs.onclick=()=>{st.pulses.push(st.t);st.pulses=st.pulses.slice(-3);if(!st.run){st.run=true;st.upPlay()}};
+const c=$('#c1');
+mods.propagation={st,draw(){
+ const{x,W,H}=fit(c),ml=40,mr=24,X=m=>ml+(W-ml-mr)*m/10;
+ st.pulses=st.pulses.filter(p=>st.t-p<10/st.c+PW+.5);
+ const y0=H*.52,amp=H*.22,hi=4;
+ for(const d of[2,7]){line(x,[[X(d),22],[X(d),H-40]],P.mut,1,[4,4]);txt(x,d===2?'D₁':'D₂',X(d),14,P.mut,'center',13,600)}
+ arrow(x,W-130,H*.14,W-40,H*.14,P.wave,2);txt(x,'propagation',W-85,H*.14-14,P.wave,'center',13,500);
+ if(st.mode==='T'){
+  line(x,[[X(0),y0],[X(10),y0]],P.line,1,[3,4]);
+  const pts=[];for(let i=0;i<=200;i++){const m=i/20;pts.push([X(m),y0-amp*u(m)])}line(x,pts,P.wave,2.5);
+  for(let i=0;i<=40;i++){const m=i/4;dot(x,X(m),y0-amp*u(m),i===hi*4?6:3.2,i===hi*4?P.acc:P.wave)}
+  dot(x,X(4),y0,3,P.mut);x.strokeStyle=P.acc;x.lineWidth=1;line(x,[[X(4),y0-amp-8],[X(4),y0+amp+8]],P.acc,1,[2,3]);
+  x.fillStyle=P.ink;x.fillRect(X(0)-14,y0-amp*u(0)-6,10,12);
+  txt(x,'S',X(0)-9,y0+22,P.ink,'center',14,600);
+ }else{
+  const AL=Math.min(.5,st.src==='sig'?.15*st.c:.09*st.c/st.f);
+  for(let i=0;i<=50;i++){const m=i/5;line(x,[[X(m),y0+12],[X(m),y0+20]],P.mut,1)}
+  line(x,[[X(4),y0-26],[X(4),y0+26]],P.acc,1,[2,3]);
+  for(let i=0;i<=50;i++){const m=i/5;dot(x,X(m+AL*u(m)),y0,i===20?6:4,i===20?P.acc:P.wave)}
+  const px=X(AL*u(0))-10;x.fillStyle=P.ink;x.fillRect(px-6,y0-22,6,44);txt(x,'S',px-3,y0+38,P.ink,'center',14,600);
+  txt(x,'Les petits traits marquent les positions d\'équilibre.',X(0),H-58,P.mut,'left',12,400);
+ }
+ axisX(x,X,H-30,10,1,'m',W);line(x,[[X(0),H-30],[X(10),H-30]],P.mut,1);
+ const rows=[];
+ if(st.src==='sig'){const p=st.pulses[st.pulses.length-1];if(p!==undefined){const t1=p+PW/2+2/st.c,t2=p+PW/2+7/st.c;
+  rows.push(['Passage en D₁',st.t>=t1?nf(t1-p,2)+' s':'…'],['Passage en D₂',st.t>=t2?nf(t2-p,2)+' s':'…']);
+  if(st.t>=t2)rows.push(['Δt',nf(t2-t1,2)+' s'],['c = Δx / Δt',nf(5/(t2-t1),2)+' m/s']);else rows.push(['c = Δx / Δt','en attente']);}}
+ else rows.push(['Période T',nf(1/st.f,2)+' s'],['Longueur d\'onde λ = c/f',nf(st.c/st.f,2)+' m']);
+ rows.push(['Le point rouge avance ?','non, il oscille']);setRead('#d1',rows);
+}};
+const calc=()=>{const m=+$('#k-m').value/1000,L=+$('#k-L').value,M=+$('#k-M').value;if(!(m>0&&L>0&&M>0)){$('#k-out').textContent='Entre des valeurs positives.';return}const mu=m/L,F=M*9.81,cc=Math.sqrt(F/mu);
+ $('#k-out').innerHTML=`μ = m/L = ${nf(mu*1000,2)}·10⁻³ kg/m<br>F = M·g = ${nf(F,2)} N<br><b>c = √(F/μ) = ${nf(cc,1)} m/s</b>`};
+for(const id of['k-m','k-L','k-M'])$('#'+id).addEventListener('input',calc);calc();
+}
+
+/* ---------- 2 PERIODES ---------- */
+{
+const st={f:.5,c:2,xM:2,xN:6,dir:1,t:0,run:!reduce,hist:[]};
+rng('r2-f',st,'f',v=>nf(v,2)+' Hz');rng('r2-c',st,'c',v=>nf(v,1)+' m/s');rng('r2-m',st,'xM',v=>nf(v,2)+' m');rng('r2-n',st,'xN',v=>nf(v,2)+' m');
+seg('g2-dir',st,'dir',()=>st.hist=[]);play('b2-play',st);
+const ca=$('#c2a'),cb=$('#c2b');let last=-1;
+const Y=(X,t)=>Math.sin(TAU*(t*st.f-st.dir*X*st.f/st.c));
+mods.periodes={st,draw(){
+ const lam=st.c/st.f,T=1/st.f;
+ if(st.run&&st.t!==last){st.hist.push([st.t,Y(st.xM,st.t),Y(st.xN,st.t)]);while(st.hist.length&&st.hist[0][0]<st.t-6)st.hist.shift();last=st.t}
+ {const{x,W,H}=fit(ca),ml=36,mr=22,X=m=>ml+(W-ml-mr)*m/12,y0=H*.5,A=H*.27;
+  line(x,[[X(0),y0],[X(12),y0]],P.line,1);line(x,[[X(0),y0-A-14],[X(0),y0+A+14]],P.line,1);
+  txt(x,'y',X(0)+10,y0-A-12,P.mut,'left',13,500);txt(x,'O',X(0)-10,y0+12,P.mut,'center',13,600);
+  const pts=[];for(let i=0;i<=360;i++){const m=i/30;pts.push([X(m),y0-A*Y(m,st.t)])}line(x,pts,P.wave,2.5);
+  const xc=(((st.dir*(st.t*st.f-.25))%1+1)%1)*lam;
+  if(xc+lam<=12)dbl(x,X(xc),X(xc+lam),y0-A-14,P.ink,'λ = '+nf(lam,2)+' m');
+  for(const[m,col,lab]of[[st.xM,P.acc,'M'],[st.xN,P.w2,'N']]){const yy=y0-A*Y(m,st.t);line(x,[[X(m),y0],[X(m),yy]],col,1.2,[3,3]);dot(x,X(m),yy,6,col);txt(x,lab,X(m)+10,yy-10,col,'left',14,700)}
+  const a0=st.dir>0?X(.6):X(11.4),a1=st.dir>0?X(2):X(10);arrow(x,a0,H-46,a1,H-46,P.wave,2);
+  axisX(x,X,H-24,12,W<520?2:1,'m',W);line(x,[[X(0),H-24],[X(12),H-24]],P.mut,1);}
+ {const{x,W,H}=fit(cb),ml=36,mr=22,span=6,X=t=>ml+(W-ml-mr)*(1-(st.t-t)/span),y0=H*.48,A=H*.3;
+  line(x,[[ml,y0],[W-mr,y0]],P.line,1);
+  for(const[k,col]of[[1,P.acc],[2,P.w2]])line(x,st.hist.map(h=>[X(h[0]),y0-A*h[k]]),col,2);
+  txt(x,'temps →',W-mr,H-14,P.mut,'right',12,400);txt(x,'maintenant',W-mr,14,P.mut,'right',12,400);
+  if(T<span*.9){const xr=W-mr-(W-ml-mr)*T/span;dbl(x,xr,W-mr,H-18,P.ink,'T = '+nf(T,2)+' s')}}
+ const dx=Math.abs(st.xN-st.xM),r=dx/lam,fr=r%1;
+ setRead('#d2',[['Période T',nf(T,2)+' s'],['λ = c·T',nf(lam,2)+' m'],['Δx = MN',nf(dx,2)+' m'],['Δx / λ',nf(r,2)]]);
+ const v=$('#v2');let s,cl='';
+ if(fr<.03||fr>.97){s='M et N vibrent en phase : Δx ≈ '+Math.round(r)+' λ';cl='good'}else if(Math.abs(fr-.5)<.03){s='M et N vibrent en opposition de phase : Δx ≈ '+nf(Math.round(r*2),0)+' × λ/2';cl='bad'}else s='Ni en phase ni en opposition (déphasage de '+Math.round(fr*360)+'°).';
+ v.textContent=s;v.className='verdict '+cl;
+ const eq=`y(x,t) = y<sub>m</sub>·sin[2π(t/${nf(T,2)} ${st.dir>0?'−':'+'} x/${nf(lam,2)})]`;
+ if(v.dataset.eq!==eq){v.dataset.eq=eq}
+ $('#d2').insertAdjacentHTML('beforeend',`<dt style="grid-column:1/-1">Équation d'onde (SI)</dt><dd style="grid-column:1/-1;text-align:left;font-family:'STIX Two Text',serif;font-size:17px">${eq}</dd>`);
+}};
+}
+
+/* ---------- 3 SUPERPOSITION ---------- */
+{
+const st={sgn:1,A2:1,t:0,tc:0,end:-1,run:!reduce};
+rng('r3-a',st,'A2',v=>nf(v,2));const ts=rng('r3-t',st,'tc',v=>nf(v,2)+' s');
+ts.el.addEventListener('input',()=>{st.run=false;st.upPlay()});
+seg('g3-sgn',st,'sgn');seg('g3-end',st,'end');play('b3-play',st);
+const G=z=>Math.exp(-((z/.45)**2));const ca=$('#c3a'),cb=$('#c3b');
+mods.superposition={st,draw(dt){
+ if(st.run){st.tc=(st.tc+dt)%7;ts.el.value=st.tc;$('#r3-t-o').textContent=nf(st.tc,2)+' s'}
+ {const{x,W,H}=fit(ca),ml=20,mr=20,X=m=>ml+(W-ml-mr)*m/10,y0=H*.58,A=H*.25,cc=1.2,p1=1.5+cc*st.tc,p2=8.5-cc*st.tc;
+  line(x,[[X(0),y0],[X(10),y0]],P.line,1);
+  const a=[],b=[],s=[];let mx=0;for(let i=0;i<=400;i++){const m=i/40,y1=G(m-p1),y2=st.sgn*st.A2*G(m-p2);a.push([X(m),y0-A*y1]);b.push([X(m),y0-A*y2]);s.push([X(m),y0-A*(y1+y2)]);if(Math.abs(y1+y2)>Math.abs(mx))mx=y1+y2}
+  line(x,a,P.wave,1.6,[6,4]);line(x,b,P.w2,1.6,[6,4]);line(x,s,P.ink,3);
+  if(p1<9.5)txt(x,'1',X(p1),y0-A-14,P.wave,'center',14,700);if(p2>.5)txt(x,'2',X(p2),y0-A*st.sgn*st.A2-(st.sgn>0?14:-14),P.w2,'center',14,700);
+  txt(x,'y = y₁ + y₂',ml+4,18,P.ink,'left',14,600);
+  const v=$('#v3'),over=Math.abs(p1-p2)<.15;
+  v.textContent=over?(st.sgn>0?'Superposés : amplitude = '+nf(1+st.A2,2)+' (renforcement)':'Superposés : amplitude = '+nf(Math.abs(1-st.A2),2)+(st.A2>.99?' : la corde est plate !':' (affaiblissement)')):'Amplitude 1 et '+nf(st.A2,2)+' : attends le croisement, ou glisse le curseur « Instant ».';
+  v.className='verdict'+(over?(st.sgn>0?' good':' bad'):'');}
+ {const{x,W,H}=fit(cb),ml=20,mr=46,L=10,X=m=>ml+(W-ml-mr)*m/L,y0=H*.55,A=H*.28,tr=(st.t*1.2)%12.5,xi=-1+2*tr;
+  line(x,[[X(0),y0],[X(L),y0]],P.line,1);
+  const pts=[];for(let i=0;i<=300;i++){const m=i/30;pts.push([X(m),y0-A*(G(m-xi)+st.end*G(2*L-m-xi))])}line(x,pts,P.ink,2.5);
+  if(st.end<0){x.fillStyle=P.mut;x.fillRect(X(L),12,10,H-24);for(let k=0;k<8;k++)line(x,[[X(L)+10,14+k*(H-24)/8],[X(L)+22,24+k*(H-24)/8]],P.mut,1);txt(x,'fixe',X(L)+5,H-8,P.mut,'center',12,500)}
+  else{const ye=y0-A*(G(L-xi)+G(L-xi));line(x,[[X(L)+6,10],[X(L)+6,H-10]],P.mut,3);x.strokeStyle=P.ink;x.lineWidth=2.5;x.beginPath();x.ellipse(X(L)+6,ye,6,4,0,0,TAU);x.stroke();txt(x,'libre',X(L)+6,H-8,P.mut,'center',12,500)}
+  txt(x,xi<L?'signal incident →':'← signal réfléchi '+(st.end<0?'(retourné)':'(même sens)'),ml+4,16,P.ink,'left',13,600);}
+}};
+}
+
+/* ---------- 4 MELDE ---------- */
+{
+const st={f:79,F:4,mu:1,L:1.2,t:0,run:!reduce,strobe:false};
+const fs=rng('r4-f',st,'f',v=>nf(v,1)+' Hz');rng('r4-F',st,'F',v=>nf(v,1)+' N');rng('r4-mu',st,'mu',v=>nf(v,1)+' g/m');rng('r4-L',st,'L',v=>nf(v,2)+' m');
+play('b4-play',st);const sb=$('#b4-strobe');sb.onclick=()=>{st.strobe=!st.strobe;sb.textContent=st.strobe?'Masquer les positions extrêmes':'Montrer les positions extrêmes'};
+const h=$('#h4');h.addEventListener('click',e=>{const b=e.target.closest('button');if(b)fs.set(+b.dataset.f)});
+const c=$('#c4');let hk='';
+mods.melde={st,draw(){
+ const cc=Math.sqrt(st.F/(st.mu/1000)),lam=cc/st.f,r=2*st.L/lam,n=Math.max(1,Math.round(r)),res=Math.round(r)>=1?1/(1+(25*(r-Math.round(r)))**2):0,f1=cc/(2*st.L);
+ const key=nf(f1,3);if(key!==hk){hk=key;let s='';for(let k=1;k<=10;k++){const fk=Math.round(k*f1*2)/2;if(fk>=5&&fk<=200)s+=`<button data-f="${fk}">f${'₀₁₂₃₄₅₆₇₈₉'[k]||k} ≈ ${nf(fk,1)} Hz</button>`}h.innerHTML=s||'<span class="cap">Aucun harmonique dans la plage.</span>'}
+ for(const b of h.children)b.classList?.toggle('on',Math.abs(+b.dataset.f-st.f)<.3);
+ const{x,W,H}=fit(c),ml=60,mr=24,X=m=>ml+(W-ml-mr-30)*m/2.05,y0=H*.42,A=H*.24*(.05+.95*res),ph=Math.cos(TAU*1.1*st.t);
+ x.fillStyle=P.mut;x.fillRect(ml-46,y0-20,40,40);txt(x,'vibreur',ml-26,y0+34,P.mut,'center',12,500);line(x,[[ml-6,y0],[X(0),y0]],P.ink,3);
+ const px=X(st.L),pr=12;x.beginPath();x.arc(px,y0+pr,pr,0,TAU);x.strokeStyle=P.ink;x.lineWidth=2;x.stroke();dot(x,px,y0+pr,3,P.ink);
+ const mh=14+st.F*3.2;line(x,[[px+pr,y0+pr],[px+pr,H*.62]],P.ink,1.5);x.fillStyle=P.ink;x.fillRect(px+pr-12,H*.62,24,mh);txt(x,'F = '+nf(st.F,1)+' N',px+pr+18,H*.62+mh/2,P.ink,'left',13,600);
+ if(st.strobe){for(const sg of[1,-1]){const pts=[];for(let i=0;i<=240;i++){const m=st.L*i/240;pts.push([X(m),y0-sg*A*Math.sin(n*Math.PI*m/st.L)])}line(x,pts,P.mut,1.3,sg>0?[]:[5,4])}}
+ const pts=[];for(let i=0;i<=300;i++){const m=st.L*i/300;const sh=res>.02?Math.sin(n*Math.PI*m/st.L):Math.sin(Math.PI*r*m/st.L)*.6;pts.push([X(m),y0-A*sh*ph])}line(x,pts,P.wave,2.5);
+ if(st.strobe&&res>.5){for(let k=0;k<=n;k++)txt(x,'N',X(st.L*k/n),y0+A+18,P.acc,'center',13,700);for(let k=0;k<n;k++)txt(x,'V',X(st.L*(k+.5)/n),y0-A-14,P.ok,'center',13,700)}
+ dbl(x,X(0),X(st.L),H-22,P.ink,'L = '+nf(st.L,2)+' m');
+ setRead('#d4',[['Célérité c = √(F/μ)',nf(cc,1)+' m/s'],['λ = c/f',nf(lam,3)+' m'],['L / (λ/2)',nf(r,2)],['Fondamental f₁ = c/2L',nf(f1,1)+' Hz']]);
+ const v=$('#v4');if(res>.5){v.textContent=`Résonance : ${n} fuseau${n>1?'x':''} (harmonique n = ${n}, f = ${n} × f₁)`;v.className='verdict good'}else{v.textContent='Pas de fuseaux stables : L n\'est pas un multiple de λ/2. Ajuste f, F, μ ou L.';v.className='verdict'}
+}};
+}
+
+/* ---------- MELDE : explication au ralenti ---------- */
+{
+const st={n:3,Tv:4,p:0,run:!reduce,tr:true,env:null};
+rng('r4x-s',st,'Tv',v=>nf(v,1)+' s');
+const pb=$('#b4x-play'),up=()=>pb.textContent=st.run?'Pause':'Lecture';pb.onclick=()=>{st.run=!st.run;up()};up();
+const tb=$('#b4x-tr'),upt=()=>tb.textContent='Trace de l\'amplitude : '+(st.tr?'affichée':'masquée');tb.onclick=()=>{st.tr=!st.tr;upt()};upt();
+const reset=()=>{st.p=0;st.env=null};
+$('#b4x-re').onclick=reset;
+$('#b4x-step').onclick=()=>{st.run=false;up();st.p+=1/8};
+const h=$('#h4x');h.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.n=+b.dataset.n;for(const y of h.children)y.classList.toggle('on',y===b);reset()});
+const c=$('#c4x'),NX=240;
+mods.melde.extra={draw(dt){
+ if(st.run&&mods.melde.st)st.p+=dt/st.Tv;
+ const lam=2/st.n,p=st.p,p1=1/lam,p2=2/lam;
+ const y1=m=>p-m/lam>=0?Math.sin(TAU*(p-m/lam)):0,y2=m=>p-(2-m)/lam>=0?-Math.sin(TAU*(p-(2-m)/lam)):0;
+ if(!st.env)st.env=new Float32Array(NX+1);
+ for(let i=0;i<=NX;i++){const m=i/NX;st.env[i]=p>=(2-m)/lam+.5?Math.abs(2*Math.sin(TAU*(1-m)/lam)):Math.max(st.env[i],Math.abs(y1(m)+y2(m))*(p>=(2-m)/lam?1:0))}
+ const{x,W,H}=fit(c),ml=34,mr=34,X=m=>ml+(W-ml-mr)*m,rh=H/3,A=rh*.2;
+ const rows=[['Onde incidente (vers la poulie)',P.wave,m=>y1(m)],['Onde réfléchie (retournée)',P.w2,m=>y2(m)],['Corde réelle = somme',P.ink,m=>y1(m)+y2(m)]];
+ for(let k=0;k<=st.n;k++){const m=k*lam/2;if(p>=(2-m)/lam)line(x,[[X(m),8],[X(m),H-8]],P.acc,1,[3,4])}
+ rows.forEach(([lab,col,f],r)=>{const y0=rh*(r+.56);
+  if(r)line(x,[[0,rh*r],[W,rh*r]],P.line,1);
+  line(x,[[X(0),y0],[X(1),y0]],P.line,1,[2,4]);
+  x.fillStyle=P.mut;x.fillRect(X(0)-12,y0-8,8,16);
+  x.beginPath();x.arc(X(1)+7,y0,7,0,TAU);x.strokeStyle=P.mut;x.lineWidth=1.5;x.stroke();
+  if(r===2&&st.tr){x.fillStyle=P.wave;x.globalAlpha=.15;x.beginPath();for(let i=0;i<=NX;i++)x.lineTo(X(i/NX),y0-A*st.env[i]);for(let i=NX;i>=0;i--)x.lineTo(X(i/NX),y0+A*st.env[i]);x.fill();x.globalAlpha=1}
+  const pts=[];for(let i=0;i<=NX;i++){const m=i/NX;pts.push([X(m),y0-A*f(m)])}line(x,pts,col,r===2?3:2.2);
+  txt(x,lab,ml+8,rh*r+14,col===P.ink?P.ink:col,'left',13,600);
+ });
+ if(p<p1){const fx=X(p*lam);arrow(x,fx-26,rh*.56+A+16,fx,rh*.56+A+16,P.wave,2)}
+ if(p>=p1&&p<p2){const fx=X(1-(p-p1)*lam);arrow(x,fx+26,rh*1.56+A+16,fx,rh*1.56+A+16,P.w2,2)}
+ if(p>=p2)for(let k=0;k<st.n;k++)txt(x,'V',X((k+.5)*lam/2),H-12,P.ok,'center',13,700);
+ for(let k=0;k<=st.n;k++){const m=k*lam/2;if(p>=(2-m)/lam)txt(x,'N',X(m),H-12,P.acc,'center',13,700)}
+ const v=$('#v4x');
+ if(p<p1){v.textContent='Étape 1 : l\'onde incidente avance vers la poulie. Elle est seule sur la corde.';v.className='verdict'}
+ else if(p<p2){v.textContent='Étape 2 : à la poulie (extrémité fixe), l\'onde se réfléchit et revient retournée. Là où elle est passée, les deux ondes s\'additionnent.';v.className='verdict'}
+ else{v.textContent='Étape 3 : les deux ondes couvrent toute la corde. Aux nœuds N elles s\'annulent toujours, aux ventres V elles s\'ajoutent : onde stationnaire !';v.className='verdict good'}
+ setRead('#d4x',[['Temps écoulé',nf(p,2)+' T'],['Arrivée à la poulie',nf(p1,1)+' T'],['Retour au vibreur',nf(p2,1)+' T'],['λ = 2L/n',nf(lam,2)+' L']]);
+}};
+}
+
+/* ---------- AIDE / FAQ ---------- */
+{
+const F=[
+['propagation','Pourquoi dit-on que la matière n\'avance pas, alors que je vois la bosse avancer ?','C\'est la <b>forme</b> (la déformation) qui avance, pas les morceaux de corde. Chaque élément monte puis redescend à sa place, en imitant son voisin avec un petit retard.','Suis uniquement le point rouge : il ne quitte jamais sa ligne pointillée.'],
+['propagation','Quelle est la différence entre la célérité et la vitesse d\'un point du milieu ?','La célérité <i>c</i> est la vitesse à laquelle la déformation se déplace <b>le long</b> du milieu ; elle est fixée par le milieu. La vitesse d\'un point est celle de son va-et-vient autour de l\'équilibre : elle change sans arrêt, maximale au passage par l\'équilibre, nulle aux positions extrêmes.','Envoie un signal : le point rouge bouge verticalement pendant que la bosse avance horizontalement.'],
+['propagation','Comment savoir si une onde est transversale ou longitudinale ?','Compare deux directions : celle du mouvement d\'un élément et celle de la propagation. Perpendiculaires : transversale. Même direction : longitudinale. Le son dans l\'air est longitudinal : l\'air est comprimé puis détendu le long du trajet.','Passe de « Transversal » à « Longitudinal » et compare le mouvement du point rouge.'],
+['propagation','Pourquoi c = √(F/μ) ? Que se passe-t-il si je change la tension ?','Plus la corde est tendue, plus chaque élément est rappelé fortement : le signal passe plus vite. Plus la corde est lourde (μ grand), plus elle a d\'inertie : le signal est plus lent. Attention à la racine : 4 fois plus de tension donne seulement 2 fois plus de célérité.',''],
+['propagation','Dans un calcul, comment obtenir la tension F à partir d\'une masse suspendue ?','La tension est une force en newtons. Une masse <i>m</i> suspendue tire avec son poids : <i>F</i> = <i>m</i>·<i>g</i>, avec <i>g</i> ≈ 9,81 N/kg. Pense aussi à convertir la masse de la corde en kg avant de calculer μ = m/L en kg/m.','Vérifie ton calcul avec le calculateur sous la simulation.'],
+['propagation','La célérité dépend-elle de la taille ou de la forme du signal ?','Non. Grande ou petite bosse, courte ou longue : dans le même milieu, la célérité est la même. Elle ne dépend que de la nature et de l\'état du milieu.','Envoie plusieurs signaux : les détecteurs mesurent toujours le même Δt.'],
+['periodes','Quelle est la différence entre T et λ ?','<i>T</i> est une <b>durée</b> (en s) : le temps que met un point pour faire une oscillation complète. λ est une <b>distance</b> (en m) : l\'écart entre deux points qui font la même chose au même instant, par exemple deux crêtes voisines. Les deux sont liés : λ = <i>c</i>·<i>T</i>.','Le graphique du haut montre λ, celui du bas montre T.'],
+['periodes','Si j\'augmente la fréquence, pourquoi la célérité ne change-t-elle pas ?','La célérité est imposée par le milieu (tension, masse linéique). La source ne décide que du rythme. Si elle oscille plus vite, les crêtes sont émises plus souvent, donc plus rapprochées : λ = <i>c</i>/<i>f</i> diminue.','Change f et observe : λ change, c reste la même.'],
+['periodes','Comment reconnaître deux points en phase ou en opposition de phase ?','En phase : ils font toujours la même chose (tous deux en haut, tous deux en bas). Ils sont distants de λ, 2λ, 3λ… En opposition : quand l\'un est en haut, l\'autre est en bas. Ils sont distants de λ/2, 3λ/2, 5λ/2… Astuce : calcule Δx/λ. Un nombre entier signifie en phase, un entier + ½ signifie opposition.','Place M et N avec les curseurs et lis le cadre de résultat.'],
+['periodes','Que signifie le signe « − » dans l\'équation d\'onde ?','Le point d\'abscisse <i>x</i> refait le mouvement de la source avec un retard Δ<i>t</i> = <i>x</i>/<i>c</i>. Dans la phase, ce retard devient −<i>x</i>/λ. Avec un signe « + », l\'onde se propage vers les <i>x</i> négatifs.','Change le sens de propagation et regarde l\'équation affichée.'],
+['periodes','Sinusoïde des temps et sinusoïde des espaces, c\'est la même chose ?','La forme est la même, mais pas l\'axe horizontal. Sinusoïde des temps : un seul point suivi au cours du temps (axe en secondes, période <i>T</i>). Sinusoïde des espaces : une photo de toute la corde à un instant (axe en mètres, période λ).','Compare les deux graphiques de cet onglet.'],
+['periodes','Comment trouver la phase initiale φ de la source ?','Regarde la source à <i>t</i> = 0 : <i>y</i>(0) = <i>y</i><sub>m</sub> sin φ. Elle part de l\'équilibre vers le haut : φ = 0. De l\'équilibre vers le bas : φ = π. De sa position la plus haute : φ = π/2. De la plus basse : φ = −π/2.',''],
+['superposition','Les deux signaux se détruisent-ils quand ils se rencontrent ?','Non. Pendant le croisement, on voit la somme <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub>, qui peut même être nulle un instant. Mais ensuite chaque signal continue comme s\'il n\'avait rien rencontré.','Choisis « Signes contraires », amplitude 1, puis glisse le curseur « Instant ».'],
+['superposition','Si la corde est plate pendant un instant, où est passée l\'énergie ?','La corde est plate mais elle n\'est pas immobile : à cet instant, ses éléments ont leur vitesse maximale. L\'énergie est entièrement sous forme cinétique, et la forme réapparaît juste après.',''],
+['superposition','Pourquoi le signal se retourne-t-il sur une extrémité fixe ?','Le mur empêche le bout de bouger. Quand la bosse arrive, la corde tire le point d\'attache vers le haut ; le mur réagit en tirant vers le bas, ce qui crée un signal retourné qui repart. Sur une extrémité libre, le bout monte librement et le signal repart du même côté.','Compare « Extrémité fixe » et « Extrémité libre » dans le graphique du bas.'],
+['superposition','Que veut dire « sources cohérentes » ?','Deux sources dont la différence de phase reste toujours la même. Pour des ondes sinusoïdales, il faut la même fréquence. Si en plus elles sont en phase, on les dit synchrones. Sans cohérence, les zones de renforcement bougent sans cesse et on ne voit pas d\'interférences stables.',''],
+['melde','Pourquoi ne voit-on des fuseaux que pour certaines fréquences ?','L\'onde fait des allers-retours sur la corde. Les fuseaux sont stables seulement si les deux bouts tombent sur des nœuds, c\'est-à-dire si la longueur contient un nombre entier de demi-longueurs d\'onde : <i>L</i> = <i>n</i> λ/2. Sinon, les réflexions successives se brouillent.','Déplace f lentement et regarde quand la résonance apparaît.'],
+['melde','Pourquoi un nœud ne bouge-t-il jamais ?','Au nœud, l\'onde incidente et l\'onde réfléchie arrivent toujours en opposition de phase : quand l\'une tire vers le haut, l\'autre tire autant vers le bas. Leur somme est nulle à chaque instant.','Dans l\'animation au ralenti, regarde une ligne pointillée : la courbe bleue et la courbe orange y sont toujours opposées.'],
+['melde','Une onde stationnaire est-elle vraiment une onde, si rien n\'avance ?','C\'est la superposition de deux ondes progressives qui avancent en sens opposés. Leurs déplacements se compensent : au total, la forme ne se déplace plus. On parle quand même d\'onde, car le phénomène reste périodique dans le temps et dans l\'espace.','Lance l\'animation au ralenti depuis le début.'],
+['melde','Quelle est la longueur d\'un fuseau ?','Un fuseau va d\'un nœud au nœud suivant : il mesure λ/2. Entre un nœud et le ventre voisin, il y a λ/4. Avec <i>n</i> fuseaux sur la corde : <i>L</i> = <i>n</i> λ/2.',''],
+['melde','Si j\'augmente la tension, pourquoi y a-t-il moins de fuseaux ?','Une tension plus grande donne une célérité plus grande. À fréquence fixe, λ = <i>c</i>/<i>f</i> augmente : chaque fuseau (λ/2) est plus long, donc il en tient moins sur la même longueur.','Augmente F en gardant f fixe.'],
+['melde','Comment trouver la fréquence fondamentale quand je connais le nombre de fuseaux ?','Les fréquences propres sont des multiples du fondamental : <i>f</i><sub><i>n</i></sub> = <i>n</i>·<i>f</i><sub>1</sub>. Donc <i>f</i><sub>1</sub> = <i>f</i>/<i>n</i>. Exemple : 5 fuseaux à 60 Hz donnent <i>f</i><sub>1</sub> = 12 Hz, puis 24 Hz, 36 Hz… pour les harmoniques suivants.',''],
+['melde','Pourquoi le bout fixé au vibreur compte-t-il comme un nœud, alors qu\'il bouge ?','Il bouge, mais très peu comparé aux ventres (quelques millimètres contre plusieurs centimètres). On le considère donc comme un nœud : c\'est une très bonne approximation.',''],
+];
+const have=new Set([...document.querySelectorAll('.sec')].map(s=>s.dataset.k));
+const FA=F.filter(f=>have.has(f[0]));
+const tn={propagation:'Propagation',periodes:'λ et T',superposition:'Superposition',melde:'Corde de Melde'};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/<[^>]+>/g,'');
+const item=(f,tag)=>`<details><summary>${f[1]}${tag?`<span class="tg">· ${tn[f[0]]}</span>`:''}</summary><div><p>${f[2]}</p>${f[3]?`<p class="try">Essaie : ${f[3]}${tag?` <a href="#${f[0]}">Aller à l'onglet</a>`:''}</p>`:tag?`<p><a href="#${f[0]}">Aller à l'onglet</a></p>`:''}</div></details>`;
+for(const box of document.querySelectorAll('.faq[data-topic]')){
+ const t=box.dataset.topic;
+ box.innerHTML=`<h3>Je n'ai pas compris…</h3><p>Les questions que les élèves se posent souvent. Clique sur une question, ou cherche un mot dans tout le chapitre.</p><input type="search" aria-label="Chercher dans l'aide" placeholder="Un mot : nœud, célérité, phase…"><div class="fl"></div>`;
+ const inp=box.querySelector('input'),fl=box.querySelector('.fl');
+ const show=()=>{const q=norm(inp.value.trim());if(!q){fl.innerHTML=FA.filter(f=>f[0]===t).map(f=>item(f,false)).join('');return}
+  const words=q.split(/\s+/);const hits=FA.filter(f=>{const s=norm(f[1]+' '+f[2]+' '+f[3]);return words.every(w=>s.includes(w))}).sort((a,b)=>(b[0]===t)-(a[0]===t));
+  fl.innerHTML=hits.length?hits.map(f=>item(f,f[0]!==t)).join(''):'<div class="none">Rien trouvé. Essaie un autre mot, ou pose la question en classe !</div>'};
+ inp.addEventListener('input',show);show();
+}
+}
+
+/* ---------- QUIZ ---------- */
+const Q=[
+['propagation','Dans un stade, le public fait la « ola » : chaque spectateur se lève puis se rassoit à sa place. Cette ola est…',['une onde transversale','une onde longitudinale','un déplacement des spectateurs le long des gradins'],'Les spectateurs bougent verticalement alors que la ola avance horizontalement : c\'est transversal. Personne ne change de place.'],
+['propagation','On quadruple la tension d\'une corde sans changer de corde. La célérité d\'un signal…',['double','quadruple','ne change pas','est divisée par 2'],'c = √(F/μ) : F × 4 donne c × √4 = c × 2.'],
+['propagation','Une corde de 3,0 m et de masse 12 g est tendue avec une force de 4,8 N. Célérité d\'un signal ?',['34,6 m/s','20 m/s','1 200 m/s','0,63 m/s'],'μ = 0,012/3 = 4,0·10⁻³ kg/m ; c = √(4,8/0,004) = √1200 ≈ 34,6 m/s.'],
+['periodes','Un son de 680 Hz se propage dans l\'air à 340 m/s. Sa longueur d\'onde vaut…',['0,50 m','2,0 m','0,25 m','231 km'],'λ = c/f = 340/680 = 0,50 m.'],
+['periodes','Deux points d\'une corde sont séparés de 2,5 λ. Ils vibrent…',['en opposition de phase','en phase','avec un quart de période de décalage'],'2,5 λ = 5 × λ/2 : un nombre impair de demi-longueurs d\'onde.'],
+['periodes','On double la fréquence du vibreur, la corde reste la même. Alors…',['λ est divisée par 2 et c ne change pas','λ double et c ne change pas','λ ne change pas et c double','λ et c doublent'],'c dépend seulement du milieu ; λ = c/f diminue de moitié.'],
+['periodes','L\'onde y(x,t) = y_m sin[2π(t/T + x/λ)] se propage…',['vers les x négatifs','vers les x positifs','on ne peut pas savoir'],'Le signe + devant x/λ indique une propagation vers les x négatifs.'],
+['superposition','Deux signaux de même forme, l\'un vers le haut, l\'autre vers le bas, se croisent. À l\'instant où ils se superposent exactement…',['la corde est plate','l\'amplitude double','ils disparaissent définitivement'],'y = y₁ + y₂ = 0 à cet instant ; ensuite chaque signal repart intact.'],
+['superposition','Une bosse vers le haut arrive sur une extrémité fixée à un mur. Elle revient…',['en creux, vers le bas','en bosse, vers le haut','elle ne revient pas'],'Sur une extrémité fixe, l\'élongation change de signe (déphasage de π).'],
+['superposition','Deux ondes sinusoïdales peuvent donner des interférences stables si…',['elles ont la même fréquence','elles ont la même amplitude','elles se propagent dans le même sens'],'Il faut des ondes cohérentes : même fréquence donc déphasage constant.'],
+['melde','On observe 4 fuseaux sur une corde de Melde à 96 Hz. Fréquence fondamentale ?',['24 Hz','96 Hz','384 Hz','48 Hz'],'f_n = n·f₁, donc f₁ = 96/4 = 24 Hz.'],
+['melde','Même corde à 96 Hz : on augmente la tension. Le nombre de fuseaux…',['diminue','augmente','reste le même'],'c augmente, donc λ = c/f augmente : moins de demi-longueurs d\'onde tiennent sur L.'],
+['melde','Une guitariste raccourcit la partie vibrante d\'une corde avec son doigt. Le son devient…',['plus aigu','plus grave','seulement plus fort'],'f₁ = c/(2L) : L plus petit donne f₁ plus grand.'],
+['melde','Corde de guitare de 0,65 m, fondamental 110 Hz. Célérité des ondes sur la corde ?',['143 m/s','71,5 m/s','169 m/s','286 m/s'],'c = 2L·f₁ = 2 × 0,65 × 110 = 143 m/s.'],
+];
+let ans={};try{ans=JSON.parse(localStorage.getItem('ondes-quiz-1ci')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ondes-quiz-1ci',JSON.stringify(ans))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names={propagation:'Propagation',periodes:'λ et T',superposition:'Superposition',melde:'Corde de Melde'};
+const order=Q.map((q,i)=>q[2].map((_,j)=>j).sort(()=>Math.random()-.5));
+function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${esc(q[1])}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${esc(q[2][j])}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${esc(q[3])}</p>`:''}</div>`}
+function renderQ(){for(const b of document.querySelectorAll('.qz[data-topic]')){const t=b.dataset.topic;b.innerHTML='<h3>Vérifie-toi</h3><div class="qs">'+Q.map((q,i)=>q[0]===t?card(i):'').join('')+'</div>'}
+ $('#qall').innerHTML=Q.map((q,i)=>card(i,true)).join('');const done=Object.keys(ans).length,ok=Object.values(ans).filter(v=>v===0).length;$('#sc').textContent=ok+' / '+Q.length;$('#sc-t').textContent=done?`${done} question${done>1?'s':''} répondue${done>1?'s':''} sur ${Q.length}`:'Réponds aux questions ci-dessous, ou dans chaque onglet.'}
+document.addEventListener('click',e=>{const b=e.target.closest('.q .opts button');if(!b)return;const i=+b.closest('.q').dataset.i;if(ans[i]!==undefined)return;ans[i]=+b.dataset.j;save();renderQ()});
+$('#sc-r').onclick=()=>{ans={};save();renderQ()};
+renderQ();
+mods.quiz={st:{run:false,t:0},draw(){}};
+
+/* ---------- ROUTING + LOOP ---------- */
+function show(){let k=location.hash.slice(1);if(!mods[k])k='propagation';cur=k;for(const s of document.querySelectorAll('.sec'))s.hidden=s.dataset.k!==k;for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})}}
+addEventListener('hashchange',()=>{show();scrollTo({top:0})});show();
+let lastT=performance.now();
+function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){if(m.st.run)m.st.t+=dt;try{m.draw(m.st.run?dt:0)}catch(e){console.error(e)};if(m.extra)try{m.extra.draw(dt)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
