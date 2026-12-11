@@ -177,7 +177,7 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <aside class="panel">
 <div class="seg" id="g2-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
 <div class="ctl" id="w2-ac"><label for="r2-ac">Amplitude <output id="r2-ac-o"></output></label><input type="range" id="r2-ac" min="1" max="10" step="0.5" value="8"></div>
-<div class="ctl" id="w2-ad" hidden><label for="r2-ad">Amplitude angulaire α<sub>m</sub> <output id="r2-ad-o"></output></label><input type="range" id="r2-ad" min="3" max="90" step="1" value="40"></div>
+<div class="ctl" id="w2-ad" hidden><label for="r2-ad"><span>Amplitude angulaire α<sub>m</sub></span> <output id="r2-ad-o"></output></label><input type="range" id="r2-ad" min="3" max="90" step="1" value="40"></div>
 <button class="btn" id="b2-play"></button>
 <dl class="read" id="d2"></dl>
 <div class="verdict" id="v2"></div>
@@ -208,7 +208,7 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <div class="stack"><div class="stage tall"><canvas id="c3"></canvas></div><p class="cap">En haut : l'oscillateur choisi. En dessous, à gauche : le point tourne à vitesse constante ; sa projection sur l'axe vertical donne <i>s</i>. À droite : <i>s</i>(<i>t</i>) sur deux périodes. Le cercle vide marque l'état à <i>t</i> = 0.</p></div>
 <aside class="panel">
 <div class="seg" id="g3-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
-<div class="ctl"><label for="r3-a">Amplitude s<sub>m</sub> <output id="r3-a-o"></output></label><input type="range" id="r3-a" min="1" max="10" step="0.5" value="5"></div>
+<div class="ctl"><label for="r3-a"><span>Amplitude s<sub>m</sub></span> <output id="r3-a-o"></output></label><input type="range" id="r3-a" min="1" max="10" step="0.5" value="5"></div>
 <div class="ctl" data-s="ela"><label for="r3-T">Période T <output id="r3-T-o"></output></label><input type="range" id="r3-T" min="0.5" max="4" step="0.1" value="2"></div>
 <div class="ctl" data-s="pen" hidden><label for="r3-L">Longueur L <output id="r3-L-o"></output></label><input type="range" id="r3-L" min="0.25" max="4" step="0.05" value="1"></div>
 <div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Phase initiale φ</div><div class="seg" id="g3-phi" role="group" aria-label="Phase initiale"><button data-v="0" aria-pressed="true">0</button><button data-v="1" aria-pressed="false">π/2</button><button data-v="2" aria-pressed="false">π</button><button data-v="3" aria-pressed="false">−π/2</button></div></div>
@@ -280,8 +280,8 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <div class="ctl" data-s="ela"><label for="r5-k">Raideur k <output id="r5-k-o"></output></label><input type="range" id="r5-k" min="2" max="40" step="1" value="10"></div>
 <div class="ctl" data-s="pen" hidden><label for="r5-L">Longueur L <output id="r5-L-o"></output></label><input type="range" id="r5-L" min="0.3" max="2" step="0.05" value="1"></div>
 <div class="ctl"><label for="r5-m">Masse m <output id="r5-m-o"></output></label><input type="range" id="r5-m" min="100" max="1000" step="10" value="400"></div>
-<div class="ctl" data-s="ela"><label for="r5-a">Amplitude s<sub>m</sub> <output id="r5-a-o"></output></label><input type="range" id="r5-a" min="2" max="10" step="0.5" value="8"></div>
-<div class="ctl" data-s="pen" hidden><label for="r5-ad">Amplitude angulaire α<sub>m</sub> <output id="r5-ad-o"></output></label><input type="range" id="r5-ad" min="5" max="40" step="1" value="25"></div>
+<div class="ctl" data-s="ela"><label for="r5-a"><span>Amplitude s<sub>m</sub></span> <output id="r5-a-o"></output></label><input type="range" id="r5-a" min="2" max="10" step="0.5" value="8"></div>
+<div class="ctl" data-s="pen" hidden><label for="r5-ad"><span>Amplitude angulaire α<sub>m</sub></span> <output id="r5-ad-o"></output></label><input type="range" id="r5-ad" min="5" max="40" step="1" value="25"></div>
 <div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Vitesse</div><div class="seg" id="g5-sp" role="group" aria-label="Vitesse"><button data-v="1" aria-pressed="true">Normale</button><button data-v="0.25" aria-pressed="false">Ralenti × ¼</button><button data-v="0.1" aria-pressed="false">Ralenti × 1/10</button></div></div>
 <div class="row"><button class="btn" id="b5-fr" aria-pressed="false">Frottements : non</button><button class="btn" id="b5-re">Relancer</button><button class="btn" id="b5-play"></button></div>
 <dl class="read" id="d5"></dl>
@@ -401,6 +401,18 @@ function hstep(st,w,dt){const c=Math.cos(w*dt),s=Math.sin(w*dt),s0=st.s,v0=st.v;
 function rk(acc,st,dt){const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;for(let i=0;i<n;i++){const s=st.s,v=st.v,t=st.tt;const a1=acc(s,v,t),a2=acc(s+v*h/2,v+a1*h/2,t+h/2),a3=acc(s+(v+a1*h/2)*h/2,v+a2*h/2,t+h/2),a4=acc(s+(v+a2*h/2)*h,v+a3*h,t+h);st.s+=h/6*(v+2*(v+a1*h/2)+2*(v+a2*h/2)+(v+a3*h));st.v+=h/6*(a1+2*a2+2*a3+a4);st.tt+=h}}
 function tog(id,st,key,lab){const b=$('#'+id);const up=()=>{b.setAttribute('aria-pressed',st[key]);b.textContent=lab+(st[key]?'oui':'non')};b.onclick=()=>{st[key]=!st[key];up();st.ch&&st.ch(key)};up()}
 const cm=v=>nf(v*100,1)+' cm';
+/* Indices : « s_m » → s + m en indice (canvas, mesures, verdicts, quiz) */
+const SUBRE=/([A-Za-zαωτ0-9)])_([A-Za-zéτ0-9]+)/g;
+const escH=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const sub=s=>String(s).replace(SUBRE,'$1<sub>$2</sub>');
+const setRead0=setRead;setRead=(id,rows)=>setRead0(id,rows.map(r=>[sub(r[0]),sub(r[1])]));
+const txt0=txt;
+txt=function(x,s,X,Y,col,al='left',sz=13,wt=500){s=String(s);if(!s.includes('_'))return txt0(x,s,X,Y,col,al,sz,wt);
+ const parts=[];let last=0;s.replace(SUBRE,(m,a,b,off)=>{parts.push([s.slice(last,off)+a,0]);parts.push([b,1]);last=off+m.length;return m});parts.push([s.slice(last),0]);
+ const f0=`${wt} ${sz}px Inter,system-ui,sans-serif`,f1=`${wt} ${Math.round(sz*.72)}px Inter,system-ui,sans-serif`;
+ let wT=0;for(const p of parts){x.font=p[1]?f1:f0;p[2]=x.measureText(p[0]).width;wT+=p[2]}
+ let X0=al==='center'?X-wT/2:al==='right'?X-wT:X;x.textAlign='left';x.textBaseline='middle';
+ for(const p of parts){x.font=p[1]?f1:f0;const yy=p[1]?Y+sz*.3:Y;x.lineWidth=4;x.strokeStyle=P.bg;x.strokeText(p[0],X0,yy);x.fillStyle=col;x.fillText(p[0],X0,yy);X0+=p[2]}};
 function sysSeg(id,sec,st,cb){seg(id,st,'sys',()=>{for(const e of document.querySelectorAll('#'+sec+' [data-s]'))e.hidden=e.dataset.s!==st.sys;cb&&cb()})}
 function pend(x,ox,oy,Lpx,a,col,r=11){wallH(x,ox-30,ox+30,oy);const mx=ox+Lpx*Math.sin(a),my=oy+Lpx*Math.cos(a);line(x,[[ox,oy],[mx,my]],P.ink,1.6);dot(x,mx,my,r,col);return[mx,my]}
 
@@ -751,7 +763,7 @@ const have=new Set([...document.querySelectorAll('.sec')].map(s=>s.dataset.k));
 const FA=F.filter(f=>have.has(f[0]));
 const tn={caracteristiques:'Caractéristiques',rappel:'Force de rappel',horaire:'Équation horaire',periode:'Période propre',energie:'Énergie',amorties:'Amorties',resonance:'Résonance'};
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/<[^>]+>/g,'');
-const item=(f,tag)=>`<details><summary>${f[1]}${tag?`<span class="tg">· ${tn[f[0]]}</span>`:''}</summary><div><p>${f[2]}</p>${f[3]?`<p class="try">Essaie : ${f[3]}${tag?` <a href="#${f[0]}">Aller à l'onglet</a>`:''}</p>`:tag?`<p><a href="#${f[0]}">Aller à l'onglet</a></p>`:''}</div></details>`;
+const item=(f,tag)=>`<details><summary>${sub(f[1])}${tag?`<span class="tg">· ${tn[f[0]]}</span>`:''}</summary><div><p>${sub(f[2])}</p>${f[3]?`<p class="try">Essaie : ${sub(f[3])}${tag?` <a href="#${f[0]}">Aller à l'onglet</a>`:''}</p>`:tag?`<p><a href="#${f[0]}">Aller à l'onglet</a></p>`:''}</div></details>`;
 for(const box of document.querySelectorAll('.faq[data-topic]')){
  const t=box.dataset.topic;
  box.innerHTML=`<h3>Je n'ai pas compris…</h3><p>Les questions que les élèves se posent souvent. Clique sur une question, ou cherche un mot dans tout le chapitre.</p><input type="search" aria-label="Chercher dans l'aide" placeholder="Un mot : amplitude, phase, résonance…"><div class="fl"></div>`;
@@ -797,7 +809,7 @@ const save=()=>{try{localStorage.setItem('osc-quiz-1cb_1cc',JSON.stringify(ans))
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={caracteristiques:'Caractéristiques',rappel:'Force de rappel',horaire:'Équation horaire',periode:'Période propre',energie:'Énergie',amorties:'Amorties',resonance:'Résonance'};
 const order=Q.map(q=>q[2].map((_,j)=>j).sort(()=>Math.random()-.5));
-function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${esc(q[1])}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${esc(q[2][j])}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${esc(q[3])}</p>`:''}</div>`}
+function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${sub(esc(q[1]))}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${sub(esc(q[2][j]))}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${sub(esc(q[3]))}</p>`:''}</div>`}
 function renderQ(){for(const b of document.querySelectorAll('.qz[data-topic]')){const t=b.dataset.topic;b.innerHTML='<h3>Vérifie-toi</h3><div class="qs">'+Q.map((q,i)=>q[0]===t?card(i):'').join('')+'</div>'}
  $('#qall').innerHTML=Q.map((q,i)=>card(i,true)).join('');const done=Object.keys(ans).length,ok=Object.values(ans).filter(v=>v===0).length;$('#sc').textContent=ok+' / '+Q.length;$('#sc-t').textContent=done?`${done} question${done>1?'s':''} répondue${done>1?'s':''} sur ${Q.length}`:'Réponds aux questions ci-dessous, ou dans chaque onglet.'}
 document.addEventListener('click',e=>{const b=e.target.closest('.q .opts button');if(!b)return;const i=+b.closest('.q').dataset.i;if(ans[i]!==undefined)return;ans[i]=+b.dataset.j;save();renderQ()});
@@ -809,7 +821,7 @@ mods.quiz={st:{run:false,t:0},draw(){}};
 function show(){let k=location.hash.slice(1);if(!mods[k])k='caracteristiques';cur=k;for(const s of document.querySelectorAll('.sec'))s.hidden=s.dataset.k!==k;for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})}}
 addEventListener('hashchange',()=>{show();scrollTo({top:0})});show();
 let lastT=performance.now();
-function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){if(m.st.run)m.st.t+=dt;try{m.draw(m.st.run?dt:0)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){if(m.st.run)m.st.t+=dt;try{m.draw(m.st.run?dt:0)}catch(e){console.error(e)}for(const e of document.querySelectorAll('.verdict,#q3,#q3-r'))if(e.textContent.includes('_'))e.innerHTML=sub(escH(e.textContent))}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>

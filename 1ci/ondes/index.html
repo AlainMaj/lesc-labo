@@ -552,10 +552,11 @@ const Q=[
 ];
 let ans={};try{ans=JSON.parse(localStorage.getItem('ondes-quiz-1ci')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('ondes-quiz-1ci',JSON.stringify(ans))}catch(e){}};
+const sub=s=>String(s).replace(/([A-Za-zλ0-9)])_([A-Za-z0-9]+)/g,'$1<sub>$2</sub>');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={propagation:'Propagation',periodes:'λ et T',superposition:'Superposition',melde:'Corde de Melde'};
 const order=Q.map((q,i)=>q[2].map((_,j)=>j).sort(()=>Math.random()-.5));
-function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${esc(q[1])}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${esc(q[2][j])}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${esc(q[3])}</p>`:''}</div>`}
+function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${sub(esc(q[1]))}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${sub(esc(q[2][j]))}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${sub(esc(q[3]))}</p>`:''}</div>`}
 function renderQ(){for(const b of document.querySelectorAll('.qz[data-topic]')){const t=b.dataset.topic;b.innerHTML='<h3>Vérifie-toi</h3><div class="qs">'+Q.map((q,i)=>q[0]===t?card(i):'').join('')+'</div>'}
  $('#qall').innerHTML=Q.map((q,i)=>card(i,true)).join('');const done=Object.keys(ans).length,ok=Object.values(ans).filter(v=>v===0).length;$('#sc').textContent=ok+' / '+Q.length;$('#sc-t').textContent=done?`${done} question${done>1?'s':''} répondue${done>1?'s':''} sur ${Q.length}`:'Réponds aux questions ci-dessous, ou dans chaque onglet.'}
 document.addEventListener('click',e=>{const b=e.target.closest('.q .opts button');if(!b)return;const i=+b.closest('.q').dataset.i;if(ans[i]!==undefined)return;ans[i]=+b.dataset.j;save();renderQ()});
