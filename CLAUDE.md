@@ -42,6 +42,7 @@ werkzeuge/              Hilfsskripte
 - Bezeichnungen wie im Kurs: Elongation `s`, Amplitude `s_m`, Rückstellkraft `F_τ = −C·s`, `s(t) = s_m sin(ωt + φ)`,
   Phasen nur 0, π/2, π, −π/2. Dämpfung als `s̈ + (2/τ)·ṡ + ω₀²·s = 0` (Amplitude ∝ e^(−t/τ)).
 - Quiz in localStorage `osc-quiz-1cb_1cc`.
+- In jedem Reiter Wahl Pendule élastique / Pendule simple (`sysSeg`, Elemente mit `data-s`).
 
 ## Thema Ondes (1CB_1CC und 1CI)
 - `1cb_1cc/ondes/index.html` ist die **Quelle** (volles Kapitel, 10 Reiter). `1ci/ondes/index.html` wird daraus erzeugt:
@@ -54,6 +55,11 @@ werkzeuge/              Hilfsskripte
 - FAQ: Array `F` mit `[reiter, frage, antwort-HTML, „Essaie“-Tipp]`, Box `.faq[data-topic]` vor jedem Quiz-Block.
 - Code-Marker wie `/* ---------- 5 TUYAUX`, `/* ---------- MELDE : explication`, `/* ---------- AIDE / FAQ`,
   `/* ---------- QUIZ`, `<!-- ========== TUYAUX` nicht umbenennen (das Skript braucht sie).
+
+## Steuerleiste (beide Themen)
+- `play(id, st, {speeds})` ersetzt einen Knopf `b<n>-play` durch die Leiste ⏸/▶ · „Image par image“ · Vitesse
+  (Standard × ¼ × ½ × 1; `speeds:null` = ohne Vitesse, z. B. bei Bildern, die sich nicht bewegen sollen).
+  Die Schleife rechnet `dt × st.spd`; Simulationen nutzen nur das übergebene `dt`, nie `st.run` für die Zeit.
 
 ## Arbeitsablauf
 1. Vor dem Arbeiten `git pull` (andere Lehrkräfte ändern vielleicht auch etwas).

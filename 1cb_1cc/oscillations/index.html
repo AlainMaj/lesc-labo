@@ -88,6 +88,10 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .faq .try{color:var(--wave);font-weight:500}
 .faq .tg{font-size:13px;color:var(--mut);font-weight:500;margin-left:6px}
 .faq .none{color:var(--mut);padding:10px 4px}
+.pbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.pbar .pp{min-width:8.5em;font-weight:600}
+.pbar .pl{font-size:13px;color:var(--mut);margin-left:4px}
+.pbar .seg button{min-height:40px;padding:0 10px}
 .qz{margin-top:30px}
 .qz>h3{font-size:19px;margin-bottom:10px}
 .qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
@@ -282,7 +286,6 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <div class="ctl"><label for="r5-m">Masse m <output id="r5-m-o"></output></label><input type="range" id="r5-m" min="100" max="1000" step="10" value="400"></div>
 <div class="ctl" data-s="ela"><label for="r5-a"><span>Amplitude s<sub>m</sub></span> <output id="r5-a-o"></output></label><input type="range" id="r5-a" min="2" max="10" step="0.5" value="8"></div>
 <div class="ctl" data-s="pen" hidden><label for="r5-ad"><span>Amplitude angulaire α<sub>m</sub></span> <output id="r5-ad-o"></output></label><input type="range" id="r5-ad" min="5" max="40" step="1" value="25"></div>
-<div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Vitesse</div><div class="seg" id="g5-sp" role="group" aria-label="Vitesse"><button data-v="1" aria-pressed="true">Normale</button><button data-v="0.25" aria-pressed="false">Ralenti × ¼</button><button data-v="0.1" aria-pressed="false">Ralenti × 1/10</button></div></div>
 <div class="row"><button class="btn" id="b5-fr" aria-pressed="false">Frottements : non</button><button class="btn" id="b5-re">Relancer</button><button class="btn" id="b5-play"></button></div>
 <dl class="read" id="d5"></dl>
 <div class="verdict" id="v5"></div>
@@ -341,7 +344,6 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <div class="seg" id="g7-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
 <div class="ctl"><label for="r7-f">Fréquence de l'excitateur f <output id="r7-f-o"></output></label><input type="range" id="r7-f" min="0.05" max="1" step="0.01" value="0.25"></div>
 <div class="ctl"><label for="r7-g">Frottements <output id="r7-g-o"></output></label><input type="range" id="r7-g" min="0.1" max="1" step="0.05" value="0.15"></div>
-<div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Vitesse de la simulation</div><div class="seg" id="g7-sp" role="group" aria-label="Vitesse"><button data-v="1" aria-pressed="true">× 1</button><button data-v="4" aria-pressed="false">× 4</button></div></div>
 <div class="row"><button class="btn" id="b7-clr">Effacer les points</button><button class="btn" id="b7-play"></button></div>
 <dl class="read" id="d7"></dl>
 <div class="verdict" id="v7"></div>
@@ -383,7 +385,13 @@ function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio|
 function rng(id,st,key,f){const el=$('#'+id),o=$('#'+id+'-o');const up=()=>{st[key]=+el.value;if(o)o.textContent=f?f(+el.value):el.value;st.ch&&st.ch()};el.addEventListener('input',up);up();return{el,set:v=>{el.value=v;up()}}}
 function seg(id,st,key,cb){const box=$('#'+id);box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const y of box.children)y.setAttribute('aria-pressed',y===b);st[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;cb&&cb()})}
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function play(id,st){const b=$('#'+id);const up=()=>b.textContent=st.run?'Pause':'Lecture';b.onclick=()=>{st.run=!st.run;up()};st.upPlay=up;up()}
+function play(id,st,o={}){const b0=$('#'+id),sp=o.speeds===undefined?[.25,.5,1]:o.speeds,lab=v=>v===1?'× 1':v===.5?'× ½':v===.25?'× ¼':v===.1?'× 1/10':'× '+v;st.spd=1;
+ const bar=document.createElement('div');bar.className='pbar';
+ bar.innerHTML='<button type="button" class="btn pri pp"></button><button type="button" class="btn" data-step title="Avance d\'une image (la simulation reste en pause)">Image par image</button>'+(sp?'<span class="pl">Vitesse</span><div class="seg" role="group" aria-label="Vitesse de la simulation">'+sp.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===1}">${lab(v)}</button>`).join('')+'</div>':'');
+ const row=b0.parentElement;if(row.classList.contains('row')){row.after(bar);b0.remove()}else b0.replaceWith(bar);
+ const pp=bar.querySelector('.pp'),up=()=>{pp.textContent=st.run?'⏸ Pause':'▶ Lecture'};pp.onclick=()=>{st.run=!st.run;up()};st.upPlay=up;up();
+ bar.querySelector('[data-step]').onclick=()=>{st.run=false;up();st.stepReq=o.step||.05};
+ if(sp)bar.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const y of b.parentNode.children)y.setAttribute('aria-pressed',y===b);st.spd=+b.dataset.v})}
 function line(x,pts,col,w=2,dash){x.beginPath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=w;pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([])}
 function txt(x,s,X,Y,col,al='left',sz=13,wt=500){x.font=`${wt} ${sz}px Inter,system-ui,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=P.bg;x.strokeText(s,X,Y);x.fillStyle=col;x.fillText(s,X,Y)}
 function dot(x,X,Y,r,col){x.beginPath();x.arc(X,Y,r,0,TAU);x.fillStyle=col;x.fill()}
@@ -576,7 +584,7 @@ const upA=()=>$('#r4-a-o').textContent=st.sys==='ela'?nf(st.a,1)+' cm':nf(st.a,1
 seg('g4-sys',st,'sys',()=>{for(const e of document.querySelectorAll('#s-periode [data-s]'))e.hidden=e.dataset.s!==st.sys;upA();restart()});
 const gn={'9.81':'Terre','1.62':'Lune','3.71':'Mars','24.8':'Jupiter'};
 $('#h4-g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.g=+b.dataset.g;for(const y of $('#h4-g').children)y.classList.toggle('on',y===b);restart()});
-$('#b4-ref').onclick=()=>{Object.assign(ref,{m:st.m,k:st.k,L:st.L,mp:st.mp,g:st.g});restart()};play('b4-play',st);
+$('#b4-ref').onclick=()=>{Object.assign(ref,{m:st.m,k:st.k,L:st.L,mp:st.mp,g:st.g});restart()};play('b4-play',st,{speeds:null});
 const c=$('#c4');
 const Tof=o=>st.sys==='ela'?TAU*Math.sqrt(o.m/1000/o.k):TAU*Math.sqrt(o.L/o.g);
 mods.periode={st,draw(){
@@ -602,17 +610,17 @@ mods.periode={st,draw(){
 /* ---------- 5 ENERGIE ---------- */
 {
 const g=9.81;
-const st={sys:'ela',k:10,m:400,a:8,L:1,ad:25,sp:1,fr:false,s:.08,v:0,tt:0,t:0,run:!reduce,E0:0};
+const st={sys:'ela',k:10,m:400,a:8,L:1,ad:25,fr:false,s:.08,v:0,tt:0,t:0,run:!reduce,E0:0};
 const pen=()=>st.sys==='pen';
 const EpOf=s=>pen()?st.m/1000*g*st.L*(1-Math.cos(s)):.5*st.k*s*s;
 const reset=()=>{st.s=pen()?st.ad*Math.PI/180:st.a/100;st.v=0;st.E0=EpOf(st.s)};
 rng('r5-k',st,'k',v=>v+' N/m');rng('r5-m',st,'m',v=>v+' g');rng('r5-a',st,'a',v=>nf(v,1)+' cm');rng('r5-L',st,'L',v=>nf(v,2)+' m');rng('r5-ad',st,'ad',v=>v+'°');
 for(const id of['r5-k','r5-m','r5-a','r5-L','r5-ad'])$('#'+id).addEventListener('input',reset);
-sysSeg('g5-sys','s-energie',st,reset);seg('g5-sp',st,'sp');
-st.ch=k=>{if(k==='fr')reset()};tog('b5-fr',st,'fr','Frottements : ');$('#b5-re').onclick=reset;play('b5-play',st);reset();
+sysSeg('g5-sys','s-energie',st,reset);
+st.ch=k=>{if(k==='fr')reset()};tog('b5-fr',st,'fr','Frottements : ');$('#b5-re').onclick=reset;play('b5-play',st,{speeds:[.1,.25,.5,1]});reset();
 const c=$('#c5');
 mods.energie={st,draw(dt){
- const P_=pen(),m=st.m/1000,h=dt*st.sp,gam=st.fr?.12:0;
+ const P_=pen(),m=st.m/1000,h=dt,gam=st.fr?.12:0;
  if(h>0){if(P_)rk((a,v)=>-g/st.L*Math.sin(a)-2*gam*v,st,h);else if(st.fr)rk((s,v)=>-st.k/m*s-2*gam*v,st,h);else hstep(st,Math.sqrt(st.k/m),h)}
  const Ep=EpOf(st.s),vl=P_?st.L*st.v:st.v,Ec=.5*m*vl*vl,Em=Ep+Ec,Eth=Math.max(0,st.E0-Em),E0=st.E0;
  const sx=P_?st.L*st.s:st.s,s0=P_?st.L*st.ad*Math.PI/180:st.a/100;
@@ -623,7 +631,7 @@ mods.energie={st,draw(dt){
   const yb=oy+Lpx;if(yb-my>3){line(x,[[ox-Lpx*.55,yb],[ox+Lpx*.55,yb]],P.mut,1,[2,3]);line(x,[[mx+(st.s>0?18:-18),my],[mx+(st.s>0?18:-18),yb]],P.mut,1.2);txt(x,'h',mx+(st.s>0?26:-26),(my+yb)/2,P.mut,'center',13,600)}}
  else{const ml=26,iw=W-52,X0=ml+iw*.55,sc=iw*.38/.11,y0=top*.55,bx=X0+st.s*sc;
   wallV(x,ml,y0-30,y0+22);line(x,[[ml,y0+22],[W-26,y0+22]],P.mut,1.5);spring(x,ml,y0,bx-20,y0,14,7,P.ink);box(x,bx,y0+2,40,36,P.wave);line(x,[[X0,y0-34],[X0,y0+30]],P.mut,1,[3,4])}
- if(st.sp<1)txt(x,'ralenti × '+(st.sp===.25?'¼':'1/10'),W-14,16,P.acc,'right',12,700);
+ if(st.spd<1)txt(x,'ralenti × '+({.5:'½',.25:'¼',.1:'1/10'}[st.spd]),W-14,16,P.acc,'right',12,700);
  line(x,[[0,top],[W,top]],P.line,1);
  const gw=W*.62,gl=44,gr=gw-10,gt=top+26,gb=H-30,xr=s0*1.15,X=s=>gl+(gr-gl)*(s+xr)/(2*xr),Y=e=>gb-(gb-gt)*e/(E0*1.4||1);
  line(x,[[gl,gb],[gr,gb]],P.line,1);line(x,[[X(0),gt-8],[X(0),gb]],P.line,1);txt(x,'s',gr,gb+14,P.mut,'right',13,600);txt(x,'E',X(0)+8,gt-4,P.mut,'left',13,600);
@@ -650,7 +658,7 @@ const pen=()=>st.sys==='pen';
 const reset=()=>{st.s=pen()?a0:A0;st.v=0;st.tr=st.t;st.hist=[];st.maxT=[];st.maxS=[];st.lastV=0};
 rng('r6-g',st,'g',v=>v===0?'aucun':'τ = '+nf(1/v,1)+' s');$('#r6-g').addEventListener('input',reset);
 sysSeg('g6-sys','s-amorties',st,reset);
-tog('b6-env',st,'env','Enveloppe : ');$('#b6-re').onclick=reset;play('b6-play',st);
+tog('b6-env',st,'env','Enveloppe : ');$('#b6-re').onclick=reset;play('b6-play',st,{speeds:null});
 const c=$('#c6');
 mods.amorties={st,draw(dt){
  const P_=pen(),Asc=P_?Lp*a0:A0,S=v=>P_?Lp*v:v;
@@ -678,16 +686,16 @@ mods.amorties={st,draw(dt){
 /* ---------- 7 RESONANCE ---------- */
 {
 const w0=Math.PI,E=.01;
-const st={sys:'ela',f:.25,g:.15,sp:1,s:0,v:0,tt:0,ph:0,t:0,run:!reduce,hist:[],cyc:{mx:-1,mn:1},amps:[],pts:[],steady:false,A:0};
+const st={sys:'ela',f:.25,g:.15,s:0,v:0,tt:0,ph:0,t:0,run:!reduce,hist:[],cyc:{mx:-1,mn:1},amps:[],pts:[],steady:false,A:0};
 const resetM=()=>{st.amps=[];st.cyc={mx:-1,mn:1};st.steady=false};
 rng('r7-f',st,'f',v=>nf(v,2)+' Hz');rng('r7-g',st,'g',v=>'τ = '+nf(1/v,1)+' s');
 $('#r7-f').addEventListener('input',resetM);$('#r7-g').addEventListener('input',resetM);
 sysSeg('g7-sys','s-resonance',st,()=>{st.s=0;st.v=0;resetM()});
-seg('g7-sp',st,'sp');play('b7-play',st);$('#b7-clr').onclick=()=>st.pts=[];
+play('b7-play',st,{speeds:[.25,.5,1,4]});$('#b7-clr').onclick=()=>st.pts=[];
 const Ath=(f,g)=>{const w=TAU*f;return w0*w0*E/Math.sqrt((w0*w0-w*w)**2+4*g*g*w*w)};
 const ca=$('#c7a'),cb=$('#c7b');
 mods.resonance={st,draw(dt){
- if(dt>0){const h=dt*st.sp,n=Math.ceil(h/.02);for(let i=0;i<n;i++){const hh=h/n,w=TAU*st.f;
+ if(dt>0){const h=dt,n=Math.ceil(h/.02);for(let i=0;i<n;i++){const hh=h/n,w=TAU*st.f;
    const p0=st.ph,t0=st.tt;rk((s,v,t)=>-w0*w0*(s-E*Math.sin(p0+w*(t-t0)))-2*st.g*v,st,hh);st.ph+=w*hh;
    st.cyc.mx=Math.max(st.cyc.mx,st.s);st.cyc.mn=Math.min(st.cyc.mn,st.s);
    if(Math.floor(st.ph/TAU)!==Math.floor(p0/TAU)){const A=(st.cyc.mx-st.cyc.mn)/2;st.amps.push(A);st.A=A;st.cyc={mx:-1,mn:1};
@@ -821,7 +829,7 @@ mods.quiz={st:{run:false,t:0},draw(){}};
 function show(){let k=location.hash.slice(1);if(!mods[k])k='caracteristiques';cur=k;for(const s of document.querySelectorAll('.sec'))s.hidden=s.dataset.k!==k;for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})}}
 addEventListener('hashchange',()=>{show();scrollTo({top:0})});show();
 let lastT=performance.now();
-function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){if(m.st.run)m.st.t+=dt;try{m.draw(m.st.run?dt:0)}catch(e){console.error(e)}for(const e of document.querySelectorAll('.verdict,#q3,#q3-r'))if(e.textContent.includes('_'))e.innerHTML=sub(escH(e.textContent))}requestAnimationFrame(loop)}
+function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){let h=m.st.run?dt*(m.st.spd||1):0;if(!m.st.run&&m.st.stepReq){h=m.st.stepReq;m.st.stepReq=0}m.st.t+=h;try{m.draw(h)}catch(e){console.error(e)}for(const e of document.querySelectorAll('.verdict,#q3,#q3-r'))if(e.textContent.includes('_'))e.innerHTML=sub(escH(e.textContent))}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 }
 </script>
