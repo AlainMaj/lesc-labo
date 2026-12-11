@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ondes – labo 1CI</title>
-<meta name="claude:search" content="Laboratoire interactif de physique sur les ondes mécaniques, en français, pour des élèves du secondaire. On y manipule des simulations animées : propagation sur une corde, longueur d'onde et équation d'onde, superposition et réflexion, corde de Melde et instruments à cordes. Chaque onglet propose des curseurs, des mesures et des questions corrigées, ainsi qu'un quiz final.">
+<title>Ondes et lumière – LESC Labo interactif</title>
+<meta name="claude:search" content="Laboratoire interactif de physique sur les ondes et la lumière, en français, pour des élèves du secondaire. On y manipule des simulations animées : propagation sur une corde, longueur d'onde, superposition et réflexion, corde de Melde, tuyaux sonores, cuve à ondes, diffraction, fentes de Young et réseau. Chaque onglet propose des curseurs, des mesures et des questions corrigées, ainsi qu'un quiz final.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,8 @@ html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
 .top{background:var(--deep);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
+.top .brand{display:inline-block;position:relative;color:#ffc04d;text-decoration:none;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.top .brand:hover{text-decoration:underline}
 .top h1{font-size:clamp(30px,4vw,44px);font-weight:600}
 .top p{margin:6px 0 16px;color:#bcd3ee;max-width:60ch}
 .top svg.deco{position:absolute;right:0;top:0;height:100%;width:min(46vw,560px);opacity:.55;pointer-events:none}
@@ -119,13 +121,19 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <path d="M0 130 Q30 108 60 130 T120 130 T180 130 T240 130 T300 130 T360 130 T420 130 T480 130 T540 130"/>
 <circle cx="470" cy="170" r="22"/><circle cx="470" cy="170" r="44" opacity=".7"/><circle cx="470" cy="170" r="66" opacity=".5"/><circle cx="470" cy="170" r="88" opacity=".3"/>
 </g></svg>
-<h1>Ondes</h1>
+<a class="brand" href="https://alainmaj.github.io/lesc-labo/" target="_top">LESC – Labo interactif</a>
+<h1>Ondes et lumière</h1>
 <p>Laboratoire interactif : fais varier les paramètres, observe, mesure, puis vérifie ta compréhension.</p>
 <nav class="tabs" id="tabs" aria-label="Chapitres">
 <a href="#propagation">Propagation</a>
 <a href="#periodes">λ et T</a>
 <a href="#superposition">Superposition</a>
 <a href="#melde">Corde de Melde</a>
+<a href="#tuyaux">Tuyaux sonores</a>
+<a href="#cuve">Cuve à ondes</a>
+<a href="#diffraction">Diffraction</a>
+<a href="#young">Fentes de Young</a>
+<a href="#reseau">Réseau</a>
 <a href="#quiz">Quiz</a>
 </nav>
 </header>
@@ -280,6 +288,149 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 </div>
 <div class="faq" data-topic="melde"></div>
 <div class="qz" data-topic="melde"></div>
+</section>
+
+<!-- ========== TUYAUX ========== -->
+<section class="sec" id="s-tuyaux" data-k="tuyaux" hidden>
+<div class="hd"><h2>Ondes stationnaires dans un tuyau</h2><p>Les molécules d'air vibrent le long du tuyau : l'onde acoustique est longitudinale.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c5"></canvas></div><p class="cap">Les points sont des « tranches » d'air. La zone colorée montre leur amplitude de déplacement le long du tuyau.</p></div>
+<aside class="panel">
+<div class="seg" id="g5-type" role="group" aria-label="Type de tuyau"><button data-v="oo" aria-pressed="true">Ouvert – ouvert</button><button data-v="of" aria-pressed="false">Ouvert – fermé</button></div>
+<div><div class="cap" style="margin:0 0 6px">Harmonique :</div><div class="chips" id="h5"></div></div>
+<div class="ctl"><label for="r5-L">Longueur L <output id="r5-L-o"></output></label><input type="range" id="r5-L" min="0.2" max="2" step="0.01" value="0.8"></div>
+<div class="ctl"><label for="r5-T">Température de l'air <output id="r5-T-o"></output></label><input type="range" id="r5-T" min="-10" max="40" step="1" value="20"></div>
+<div class="row"><button class="btn pri" id="b5-snd">Écouter</button><button class="btn" id="b5-play"></button></div>
+<dl class="read" id="d5"></dl>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Conditions aux extrémités</h3>
+<p>Comme sur une corde, l'onde sonore se réfléchit aux extrémités du tuyau : sans changement de phase sur un bout <b>ouvert</b>, avec un saut de π sur un bout <b>fermé</b>. Résultat : un bout ouvert est un <b>ventre</b> de déplacement, un bout fermé est un <b>nœud</b>.</p>
+<p>Entre deux nœuds (ou deux ventres) voisins : λ/2. Entre un nœud et un ventre voisins : λ/4.</p></div>
+<div><h3>Deux bouts ouverts (flûte)</h3>
+<div class="f"><span><i>L</i> = <i>n</i> <span class="fr"><span>λ<sub><i>n</i></sub></span><span>2</span></span></span><span><i>f</i><sub><i>n</i></sub> = <i>n</i> <span class="fr"><span><i>c</i></span><span>2<i>L</i></span></span></span><span><i>n</i> = 1, 2, 3, …</span></div>
+<h3>Un bout ouvert, un bout fermé (tuyau d'orgue bouché)</h3>
+<div class="f"><span><i>L</i> = <i>n</i> <span class="fr"><span>λ<sub><i>n</i></sub></span><span>4</span></span></span><span><i>f</i><sub><i>n</i></sub> = <i>n</i> <span class="fr"><span><i>c</i></span><span>4<i>L</i></span></span></span><span><i>n</i> = 1, 3, 5, …</span></div>
+<p>Seuls les harmoniques impairs existent, et le fondamental est une octave plus grave que celui du tuyau ouvert de même longueur. Compare en écoutant !</p></div>
+</div>
+<div class="faq" data-topic="tuyaux"></div>
+<div class="qz" data-topic="tuyaux"></div>
+</section>
+
+<!-- ========== CUVE ========== -->
+<section class="sec" id="s-cuve" data-k="cuve" hidden>
+<div class="hd"><h2>Interférences dans une cuve à ondes</h2><p>Deux pointes synchrones frappent l'eau. Touche la cuve pour placer le point M.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c6"></canvas></div><p class="cap">Vue de dessus de la surface de l'eau. Mode « amplitude » : clair = forte agitation, sombre = eau presque immobile.</p></div>
+<aside class="panel">
+<div class="seg" id="g6-mode" role="group" aria-label="Affichage"><button data-v="inst" aria-pressed="true">Surface animée</button><button data-v="amp" aria-pressed="false">Amplitude</button></div>
+<div class="ctl"><label for="r6-l">Longueur d'onde λ <output id="r6-l-o"></output></label><input type="range" id="r6-l" min="0.8" max="3" step="0.05" value="1.5"></div>
+<div class="ctl"><label for="r6-d">Distance S₁S₂ <output id="r6-d-o"></output></label><input type="range" id="r6-d" min="2" max="12" step="0.1" value="6"></div>
+<div class="seg" id="g6-src" role="group" aria-label="Sources"><button data-v="2" aria-pressed="true">Deux pointes</button><button data-v="1" aria-pressed="false">Une seule pointe</button></div>
+<button class="btn" id="b6-play"></button>
+<dl class="read" id="d6"></dl>
+<div class="verdict" id="v6"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Différence de marche</h3>
+<p>Un point M est à la distance <i>d</i><sub>1</sub> de S₁ et <i>d</i><sub>2</sub> de S₂. Son mouvement dépend uniquement de la <b>différence de marche</b> :</p>
+<div class="f"><span>δ = <i>d</i><sub>2</sub> − <i>d</i><sub>1</sub></span></div>
+<ul><li>δ = <i>n</i> λ (nombre pair de λ/2) : les ondes arrivent en phase, <b>amplitude maximale</b>.</li><li>δ = (2<i>n</i>+1) λ/2 (nombre impair de λ/2) : opposition de phase, <b>amplitude minimale</b>.</li></ul></div>
+<div><h3>Franges d'interférence</h3>
+<p>Les points de même δ forment des arcs d'<b>hyperboles</b> de foyers S₁ et S₂. La médiatrice de [S₁S₂] (δ = 0) est une frange d'amplitude maximale. Les franges de maximum et de minimum alternent. Avec une seule pointe, elles disparaissent.</p></div>
+<div><h3>En trois dimensions : le son</h3>
+<p>Deux haut-parleurs branchés sur le même générateur sont deux sources cohérentes. En déplaçant un microphone relié à un oscilloscope, on trouve dans tout l'espace des zones de son fort (δ = <i>n</i>λ) et de son faible (δ = (2<i>n</i>+1)λ/2).</p></div>
+</div>
+<div class="faq" data-topic="cuve"></div>
+<div class="qz" data-topic="cuve"></div>
+</section>
+
+<!-- ========== DIFFRACTION ========== -->
+<section class="sec" id="s-diffraction" data-k="diffraction" hidden>
+<div class="hd"><h2>Diffraction par une fente</h2><p>Plus la fente est étroite par rapport à λ, plus l'onde s'étale derrière l'obstacle.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c7"></canvas></div><p class="cap">Onde plane arrivant de la gauche. À droite de l'écran, l'onde est calculée comme la somme des ondelettes émises par chaque point de la fente (Huygens-Fresnel).</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r7-w">Largeur de la fente w <output id="r7-w-o"></output></label><input type="range" id="r7-w" min="0.4" max="9" step="0.1" value="1.2"></div>
+<div class="ctl"><label for="r7-l">Longueur d'onde λ <output id="r7-l-o"></output></label><input type="range" id="r7-l" min="0.8" max="3" step="0.05" value="1.5"></div>
+<div class="row"><button class="btn" id="b7-h">Montrer les sources de Huygens</button><button class="btn" id="b7-play"></button></div>
+<dl class="read" id="d7"></dl>
+<div class="verdict" id="v7"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Le phénomène</h3>
+<p>Derrière une fente étroite, l'onde pénètre dans la « zone d'ombre » : la fente se comporte comme une nouvelle source d'ondes circulaires. C'est la <b>diffraction</b>. Elle est nette lorsque la taille de l'ouverture est de l'ordre de la longueur d'onde, ou plus petite.</p></div>
+<div><h3>Principe de Huygens-Fresnel</h3>
+<p>Chaque point d'un front d'onde se comporte comme une source secondaire d'ondelettes circulaires. Ces ondelettes interfèrent ; le nouveau front d'onde est leur enveloppe. Une fente très étroite ne laisse passer qu'un point du front d'onde : il en sort une onde circulaire.</p></div>
+<div><h3>Exemple de la vie courante</h3>
+<p>On entend quelqu'un derrière une porte ouverte sans le voir : la longueur d'onde du son (quelques dizaines de cm à quelques m) est comparable à la porte, celle de la lumière (moins d'un µm) est bien plus petite.</p></div>
+</div>
+<div class="faq" data-topic="diffraction"></div>
+<div class="qz" data-topic="diffraction"></div>
+</section>
+
+<!-- ========== YOUNG ========== -->
+<section class="sec" id="s-young" data-k="young" hidden>
+<div class="hd"><h2>Fentes de Young</h2><p>La lumière d'un laser traverse deux fentes fines. Sur l'écran : des franges brillantes et sombres.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c8a"></canvas></div><div class="stage sm"><canvas id="c8b"></canvas></div><p class="cap">En haut : schéma (pas à l'échelle, l'écart des fentes est exagéré). En bas : l'écran vu de face, règle en mm. Touche l'écran pour placer M.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r8-l">Longueur d'onde λ <output id="r8-l-o"></output></label><input type="range" id="r8-l" min="400" max="700" step="1" value="633"></div>
+<div class="ctl"><label for="r8-a">Écart des fentes a <output id="r8-a-o"></output></label><input type="range" id="r8-a" min="0.1" max="1" step="0.01" value="0.3"></div>
+<div class="ctl"><label for="r8-D">Distance fentes–écran D <output id="r8-D-o"></output></label><input type="range" id="r8-D" min="0.5" max="3" step="0.05" value="2"></div>
+<div class="seg" id="g8-src" role="group" aria-label="Source"><button data-v="mono" aria-pressed="true">Laser</button><button data-v="white" aria-pressed="false">Lumière blanche</button></div>
+<dl class="read" id="d8"></dl>
+<div class="verdict" id="v8"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Calcul de la différence de marche</h3>
+<p>a : distance entre les milieux des fentes, D : distance fentes–écran, x : position de M comparée au centre O. Comme a ≪ D et x ≪ D, les deux rayons sont presque parallèles et l'angle θ est petit (sin θ ≈ tan θ = x/D) :</p>
+<div class="f"><span>δ = <i>S</i><sub>2</sub><i>M</i> − <i>S</i><sub>1</sub><i>M</i> ≈ <span class="fr"><span><i>a</i> <i>x</i></span><span><i>D</i></span></span></span></div></div>
+<div><h3>Positions des franges</h3>
+<div class="f" style="font-size:19px"><span>brillantes : <i>x</i><sub><i>n</i></sub> = <i>n</i> <i>i</i></span><span>sombres : <i>x</i> = (<i>n</i> + ½) <i>i</i></span></div>
+<div class="f"><span>interfrange : <i>i</i> = <span class="fr"><span>λ <i>D</i></span><span><i>a</i></span></span></span></div>
+<p>La frange centrale est brillante. Mesurer <i>i</i> permet de déterminer λ : c'est ainsi qu'on montre que la lumière est une onde. Lumière visible : de 400 nm (violet) à 700 nm (rouge) environ.</p></div>
+<div><h3>Défi : retrouve λ</h3>
+<p>Un laser inconnu est installé ; les franges apparaissent en gris. Mesure l'interfrange sur la règle (mesure plusieurs interfranges d'un coup pour être précis), puis calcule λ.</p>
+<div class="row"><button class="btn pri" id="b8-ch">Nouveau défi</button><button class="btn" id="b8-q" hidden>Quitter le défi</button></div>
+<div id="ch8" hidden style="margin-top:10px"><p id="ch8-t" class="num" style="white-space:normal"></p><div class="row" style="align-items:center"><label for="ch8-in">λ (nm)</label><input type="number" id="ch8-in" min="300" max="800"><button class="btn" id="ch8-ok">Vérifier</button></div><p id="ch8-r"></p></div></div>
+</div>
+<div class="faq" data-topic="young"></div>
+<div class="qz" data-topic="young"></div>
+</section>
+
+<!-- ========== RESEAU ========== -->
+<section class="sec" id="s-reseau" data-k="reseau" hidden>
+<div class="hd"><h2>Réseau de diffraction et spectres</h2><p>Beaucoup de fentes très serrées : des maxima fins et très écartés, idéaux pour analyser la lumière.</p></div>
+<div class="lab">
+<div><div class="stage"><canvas id="c9"></canvas></div><p class="cap">Vue de dessus : le réseau est au centre, la lumière arrive par le bas. Les directions des maxima principaux sont tracées avec leur ordre n.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r9-n">Traits par millimètre <output id="r9-n-o"></output></label><input type="range" id="r9-n" min="100" max="1200" step="10" value="600"></div>
+<div class="ctl"><label for="r9-l">Longueur d'onde λ <output id="r9-l-o"></output></label><input type="range" id="r9-l" min="400" max="700" step="1" value="546"></div>
+<div class="ctl"><label for="r9-N">Fentes éclairées N <output id="r9-N-o"></output></label><input type="range" id="r9-N" min="50" max="2000" step="10" value="200"></div>
+<div class="seg" id="g9-src" role="group" aria-label="Source"><button data-v="mono" aria-pressed="true">Une raie</button><button data-v="white" aria-pressed="false">Lumière blanche</button></div>
+<dl class="read" id="d9"></dl>
+<div class="scroll"><table id="t9"></table></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Maxima principaux</h3>
+<p>Le pas <i>a</i> est la distance entre deux fentes voisines (600 traits/mm donnent <i>a</i> ≈ 1,7 µm). Un maximum apparaît dans la direction θ où deux fentes voisines ont une différence de marche égale à un nombre entier de λ :</p>
+<div class="f"><span><i>a</i> sin θ<sub><i>n</i></sub> = <i>n</i> λ</span><span><i>n</i> : ordre</span></div>
+<p>Comme sin θ &lt; 1, le nombre d'ordres visibles est limité. En lumière blanche, chaque ordre (sauf 0) étale un spectre, le violet le plus près du centre.</p></div>
+<div><h3>Pouvoir de résolution</h3>
+<p>Pour séparer deux raies proches λ et λ + Δλ, il faut un pouvoir de résolution suffisant :</p>
+<div class="f"><span><i>R</i> = <span class="fr"><span>λ</span><span>Δλ</span></span></span><span>réseau : <i>R</i> = <i>N</i> |<i>n</i>|</span><span>double fente : <i>R</i> = 2<i>n</i></span></div>
+<p>Exemple : le doublet jaune du mercure (577 nm et 579 nm) demande <i>R</i> ≈ 289. Une double fente devrait aller jusqu'à un ordre de plus de 144, où les franges sont invisibles ; un réseau y arrive facilement. Le tableau indique pour chaque ordre si le doublet est séparé.</p></div>
+<div><h3>Dans la nature</h3>
+<p>Les reflets irisés d'un CD, de certaines plumes d'oiseaux ou des opales viennent de structures régulières très fines qui agissent comme des réseaux.</p></div>
+</div>
+<div class="faq" data-topic="reseau"></div>
+<div class="qz" data-topic="reseau"></div>
 </section>
 
 <!-- ========== QUIZ ========== -->
@@ -445,6 +596,153 @@ mods.melde={st,draw(){
 }};
 }
 
+/* ---------- 5 TUYAUX ---------- */
+{
+const st={type:'oo',n:1,L:.8,T:20,t:0,run:!reduce};
+rng('r5-L',st,'L',v=>nf(v,2)+' m');rng('r5-T',st,'T',v=>nf(v,0)+' °C');
+const h=$('#h5');const mk=()=>{const ns=st.type==='oo'?[1,2,3,4]:[1,3,5,7];if(!ns.includes(st.n))st.n=1;h.innerHTML=ns.map(k=>`<button data-n="${k}" class="${k===st.n?'on':''}">n = ${k}</button>`).join('')};
+h.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.n=+b.dataset.n;mk()}});
+seg('g5-type',st,'type',mk);mk();play('b5-play',st);
+let ac=null;$('#b5-snd').onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const cc=331.3*Math.sqrt(1+st.T/273.15),f=st.type==='oo'?st.n*cc/(2*st.L):st.n*cc/(4*st.L);const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.05);g.gain.setValueAtTime(.18,t+1);g.gain.linearRampToValueAtTime(0,t+1.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.35)}catch(e){$('#b5-snd').textContent='Son indisponible'}};
+const c=$('#c5');
+mods.tuyaux={st,draw(){
+ const cc=331.3*Math.sqrt(1+st.T/273.15),oo=st.type==='oo',lam=oo?2*st.L/st.n:4*st.L/st.n,f=st.n*cc/(oo?2*st.L:4*st.L);
+ const env=m=>oo?Math.cos(st.n*Math.PI*m/st.L):Math.cos(st.n*Math.PI*m/(2*st.L));
+ const{x,W,H}=fit(c),ml=30,mr=30,X=m=>ml+(W-ml-mr)*m/2.05,top=H*.2,bot=H*.66,mid=(top+bot)/2,hh=(bot-top)/2;
+ x.fillStyle=P.wave;x.globalAlpha=.16;x.beginPath();for(let i=0;i<=200;i++){const m=st.L*i/200;x.lineTo(X(m),mid-hh*.9*Math.abs(env(m)))}for(let i=200;i>=0;i--){const m=st.L*i/200;x.lineTo(X(m),mid+hh*.9*Math.abs(env(m)))}x.fill();x.globalAlpha=1;
+ const cols=Math.max(14,Math.round((X(st.L)-X(0))/12)),sp=(X(st.L)-X(0))/cols,ph=Math.cos(TAU*1.1*st.t);
+ for(let j=0;j<=cols;j++){const m=st.L*j/cols,dx=sp*.45*env(m)*ph;for(let r=0;r<6;r++)dot(x,X(m)+dx,top+8+(bot-top-16)*r/5,2.6,P.wave)}
+ line(x,[[X(0),top],[X(st.L),top]],P.ink,3);line(x,[[X(0),bot],[X(st.L),bot]],P.ink,3);
+ if(!oo){x.fillStyle=P.ink;x.fillRect(X(st.L),top-1.5,8,bot-top+3)}
+ txt(x,'ouvert',X(0),top-16,P.mut,'center',12,500);txt(x,oo?'ouvert':'fermé',X(st.L)+(oo?0:4),top-16,P.mut,'center',12,500);
+ const ns=[],vs=[];const k=oo?st.n:st.n;for(let i=0;i<=4*k;i++){const m=oo?st.L*i/(2*k):st.L*i/k;if(m>st.L+1e-9)break;if(i%2===0)vs.push(m);else ns.push(m)}
+ for(const m of vs)txt(x,'V',X(m),bot+18,P.ok,'center',13,700);for(const m of ns)txt(x,'N',X(m),bot+18,P.acc,'center',13,700);
+ dbl(x,X(0),X(st.L),H-20,P.ink,'L = '+nf(st.L,2)+' m');
+ setRead('#d5',[['Célérité du son c',nf(cc,1)+' m/s'],['λ'+(oo?' = 2L/n':' = 4L/n'),nf(lam,3)+' m'],['Fréquence f'+'₁₃₅₇₂₄'[[1,3,5,7,2,4].indexOf(st.n)],nf(f,0)+' Hz'],['Fondamental f₁',nf(cc/(oo?2*st.L:4*st.L),0)+' Hz']]);
+}};
+}
+
+/* ---------- 6 CUVE ---------- */
+{
+const st={lam:1.5,d:6,mode:'inst',ns:2,t:0,run:!reduce,M:null};
+rng('r6-l',st,'lam',v=>nf(v,2)+' cm');rng('r6-d',st,'d',v=>nf(v,1)+' cm');seg('g6-mode',st,'mode');seg('g6-src',st,'ns');play('b6-play',st);
+const c=$('#c6'),off=document.createElement('canvas'),ox=off.getContext('2d');let img=null;
+const WW=30;
+function pos(e){const r=c.getBoundingClientRect(),k=r.width/WW;st.M={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
+let drag=false;c.addEventListener('pointerdown',e=>{drag=true;pos(e)});addEventListener('pointerup',()=>drag=false);c.addEventListener('pointermove',e=>{if(drag)pos(e)});
+mods.cuve={st,draw(){
+ const{x,W,H}=fit(c),k=W/WW,HH=H/k,gw=Math.min(220,Math.round(W/3)),gh=Math.max(2,Math.round(gw*H/W));
+ if(off.width!==gw||off.height!==gh){off.width=gw;off.height=gh;img=ox.createImageData(gw,gh)}
+ const s1={x:WW/2-st.d/2,y:HH/2},s2={x:WW/2+st.d/2,y:HH/2},D=img.data,ph=st.t*.9;
+ if(!st.M)st.M={x:WW/2+5.2,y:HH/2-6};
+ for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const X=(i+.5)*WW/gw,Y=(j+.5)*HH/gh,d1=Math.hypot(X-s1.x,Y-s1.y),d2=Math.hypot(X-s2.x,Y-s2.y);let v;
+  if(st.mode==='amp')v=st.ns===2?Math.abs(2*Math.cos(Math.PI*(d2-d1)/st.lam))-1:0;
+  else v=Math.sin(TAU*(ph-d1/st.lam))+(st.ns===2?Math.sin(TAU*(ph-d2/st.lam)):0),v=st.ns===2?v/2:v;
+  const q=(v+1)/2,o=4*(j*gw+i);D[o]=14+q*150;D[o+1]=52+q*178;D[o+2]=96+q*159;D[o+3]=255}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(off,0,0,W,H);
+ const P2=p=>[p.x*k,p.y*k];
+ line(x,[P2(s1),P2(st.M)],'#ffffffcc',1.5);if(st.ns===2)line(x,[P2(s2),P2(st.M)],'#ffd27acc',1.5);
+ for(const[s,l]of[[s1,'S₁'],[s2,'S₂']]){if(l==='S₂'&&st.ns===1)continue;dot(x,...P2(s),6,'#ff6b78');x.fillStyle='#fff';x.font='600 13px Inter';x.textAlign='center';x.fillText(l,s.x*k,s.y*k+20)}
+ const[mx,my]=P2(st.M);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(mx,my,8,0,TAU);x.stroke();x.fillStyle='#fff';x.font='700 14px Inter';x.textAlign='left';x.fillText('M',mx+11,my-8);
+ x.fillStyle='#ffffffd9';x.font='12px Inter';x.textAlign='left';x.fillRect(12,H-26,5*k,3);x.fillText('5 cm',12,H-34);
+ const d1=Math.hypot(st.M.x-s1.x,st.M.y-s1.y),d2=Math.hypot(st.M.x-s2.x,st.M.y-s2.y),dl=d2-d1,r=dl/st.lam,fr=((r%1)+1)%1;
+ setRead('#d6',[['d₁ = S₁M',nf(d1,2)+' cm'],['d₂ = S₂M',st.ns===2?nf(d2,2)+' cm':'–'],['δ = d₂ − d₁',st.ns===2?nf(dl,2)+' cm':'–'],['δ / λ',st.ns===2?nf(r,2):'–'],['Franges max. entre S₁ et S₂',st.ns===2?String(2*Math.floor(st.d/st.lam-1e-9)+1):'–']]);
+ const v=$('#v6');if(st.ns===1){v.textContent='Une seule source : ondes circulaires, pas de franges.';v.className='verdict'}
+ else if(fr<.12||fr>.88){v.textContent='Amplitude maximale : δ ≈ '+Math.round(r)+' λ (constructive)';v.className='verdict good'}
+ else if(Math.abs(fr-.5)<.12){v.textContent='Amplitude minimale : δ ≈ '+(2*Math.floor(r)+1)+' × λ/2 (destructive)';v.className='verdict bad'}
+ else{v.textContent='Amplitude intermédiaire : déplace M sur une frange.';v.className='verdict'}
+}};
+}
+
+/* ---------- 7 DIFFRACTION ---------- */
+{
+const st={w:1.2,lam:1.5,t:0,run:!reduce,hs:false};
+rng('r7-w',st,'w',v=>nf(v,1)+' cm');rng('r7-l',st,'lam',v=>nf(v,2)+' cm');play('b7-play',st);
+const hb=$('#b7-h');hb.onclick=()=>{st.hs=!st.hs;hb.textContent=st.hs?'Masquer les sources de Huygens':'Montrer les sources de Huygens'};
+const c=$('#c7'),off=document.createElement('canvas'),ox=off.getContext('2d');let img=null;const WW=30,xb=8,th=.35;
+mods.diffraction={st,draw(){
+ const{x,W,H}=fit(c),k=W/WW,HH=H/k,gw=Math.min(170,Math.round(W/3.5)),gh=Math.max(2,Math.round(gw*H/W)),yc=HH/2;
+ if(off.width!==gw||off.height!==gh){off.width=gw;off.height=gh;img=ox.createImageData(gw,gh)}
+ const ns=Math.min(60,Math.max(3,Math.ceil(st.w/(st.lam/5)))),ds=st.w/ns,src=[];for(let i=0;i<ns;i++)src.push(yc-st.w/2+ds*(i+.5));
+ const gain=Math.min(3.5,Math.max(1,1.6*Math.sqrt(st.lam)/st.w)),ph=st.t*.8,D=img.data;
+ for(let j=0;j<gh;j++){const Y=(j+.5)*HH/gh;for(let i=0;i<gw;i++){const X=(i+.5)*WW/gw;let v;
+  if(X<xb)v=Math.sin(TAU*(ph-X/st.lam));
+  else if(X<xb+th)v=0;
+  else{let s=0;const dx=X-xb-th;for(const sy of src){const r=Math.hypot(dx,Y-sy)+1e-3;s+=Math.sin(TAU*(ph-(xb+r)/st.lam)+Math.PI/4)/Math.sqrt(st.lam*r)}v=Math.max(-1.2,Math.min(1.2,s*ds*gain))}
+  const q=(v+1.2)/2.4,o=4*(j*gw+i);D[o]=14+q*150;D[o+1]=52+q*178;D[o+2]=96+q*159;D[o+3]=255}}
+ ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(off,0,0,W,H);
+ x.fillStyle='#e7eef6';x.fillRect(xb*k,0,th*k,(yc-st.w/2)*k);x.fillRect(xb*k,(yc+st.w/2)*k,th*k,H);
+ if(st.hs){for(const sy of src)dot(x,(xb+th)*k,sy*k,2.5,'#ff6b78');const pick=[src[0],src[src.length-1]];if(src.length>2)pick.push(src[src.length>>1]);for(const sy of pick)for(let q=1;q<=3;q++){x.beginPath();x.arc((xb+th)*k,sy*k,q*st.lam*k,-Math.PI/2,Math.PI/2);x.strokeStyle='#ffd27a';x.setLineDash([4,4]);x.lineWidth=1;x.stroke();x.setLineDash([])}}
+ x.fillStyle='#ffffffd9';x.font='12px Inter';x.textAlign='left';x.fillRect(12,H-26,5*k,3);x.fillText('5 cm',12,H-34);
+ const r=st.w/st.lam;setRead('#d7',[['w / λ',nf(r,2)],['Sources de Huygens simulées',String(ns)],['Demi-ouverture (sin θ ≈ λ/w)',r>1?nf(Math.asin(1/r)*180/Math.PI,0)+'°':'≈ 90° (tout l\'espace)']]);
+ const v=$('#v7');if(r<1.3){v.textContent='Diffraction très marquée : la fente se comporte comme une source ponctuelle.';v.className='verdict good'}else if(r<4){v.textContent='Diffraction visible : l\'onde s\'étale nettement derrière l\'écran.';v.className='verdict'}else{v.textContent='Fente large : le faisceau reste presque rectiligne, la diffraction se limite aux bords.';v.className='verdict bad'}
+}};
+}
+
+/* ---------- 8 YOUNG ---------- */
+const rgb=c=>`rgb(${c.map(v=>Math.round(v*255)).join(',')})`;
+const wl2rgb=l=>{let r=0,g=0,b=0;if(l<440){r=-(l-440)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=-(l-510)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=-(l-645)/65}else r=1;const k=l<420?.35+.65*(l-380)/40:l>680?.35+.65*(750-l)/70:1;return[r,g,b].map(v=>Math.max(0,v*k)**.8)};
+{
+const st={lam:633,a:.3,D:2,src:'mono',xm:4.2,ch:null};
+const rl=rng('r8-l',st,'lam',v=>nf(v,0)+' nm'),ra=rng('r8-a',st,'a',v=>nf(v,2)+' mm'),rD=rng('r8-D',st,'D',v=>nf(v,2)+' m');seg('g8-src',st,'src');
+const ca=$('#c8a'),cb=$('#c8b'),XM=30;
+const I=(xmm,l,a,D)=>{const u=Math.PI*a*xmm*1000/(l*D),b=u/5;return Math.cos(u)**2*(b===0?1:(Math.sin(b)/b)**2)};
+const spec=[];for(let l=400;l<=700;l+=10)spec.push([l,wl2rgb(l)]);const norm=[0,1,2].map(k=>spec.reduce((s,p)=>s+p[1][k],0));
+const col=(xmm)=>{const L=st.ch?st.ch.lam:st.lam;if(st.ch){const v=I(xmm,L,st.a,st.D);return[v*.85,v*.85,v*.85]}if(st.src==='white'){const o=[0,0,0];for(const[l,c]of spec){const v=I(xmm,l,st.a,st.D);for(let k=0;k<3;k++)o[k]+=c[k]*v}return o.map((v,k)=>Math.min(1,1.25*v/norm[k]))}const c=wl2rgb(L),v=I(xmm,L,st.a,st.D);return c.map(q=>q*v)};
+function pick(e){const r=cb.getBoundingClientRect(),ml=20,mr=20;st.xm=Math.round(((e.clientX-r.left-ml)/(r.width-ml-mr)*2*XM-XM)*10)/10}
+let drag=false;cb.addEventListener('pointerdown',e=>{drag=true;pick(e)});addEventListener('pointerup',()=>drag=false);cb.addEventListener('pointermove',e=>{if(drag)pick(e)});
+mods.young={st:{run:false,t:0},draw(){
+ const L=st.ch?st.ch.lam:st.lam,i=L*st.D/(st.a*1000),lc=st.ch?[.7,.7,.7]:(st.src==='white'?[1,1,1]:wl2rgb(L));
+ {const{x,W,H}=fit(ca),yc=H/2,xs=W*.32,xe=W*.86,sep=Math.min(34,H*.09)*(.4+st.a),sh=H*.42;
+  x.fillStyle=P.ink;x.fillRect(18,yc-12,Math.min(70,W*.1),24);txt(x,st.src==='white'&&!st.ch?'lampe':'laser',18+Math.min(35,W*.05),yc+26,P.mut,'center',12,500);
+  line(x,[[18+Math.min(70,W*.1),yc],[xs,yc]],rgb(lc),3);
+  x.fillStyle=P.mut;x.fillRect(xs-3,yc-sh,6,sh-sep/2-3);x.fillRect(xs-3,yc-sep/2+3,6,sep-6);x.fillRect(xs-3,yc+sep/2+3,6,sh-sep/2-3);
+  txt(x,'S₁',xs-14,yc-sep/2,P.ink,'right',13,600);txt(x,'S₂',xs-14,yc+sep/2,P.ink,'right',13,600);
+  const sx=xe,sw=16;for(let p=0;p<H;p+=2){const xmm=(p-yc)/sh*XM;x.fillStyle=rgb(col(xmm));x.fillRect(sx,p,sw,2)}
+  x.strokeStyle=P.ink;x.lineWidth=1;x.strokeRect(sx,0,sw,H);
+  const yM=yc+Math.max(-1,Math.min(1,st.xm/XM))*sh;line(x,[[xs,yc-sep/2],[sx,yM]],rgb(lc),1.3);line(x,[[xs,yc+sep/2],[sx,yM]],rgb(lc),1.3);
+  line(x,[[xs,yc],[sx,yc]],P.mut,1,[4,4]);line(x,[[xs,yc],[sx,yM]],P.mut,1,[2,3]);
+  dot(x,sx,yM,4,P.acc);txt(x,'M',sx-10,yM+(yM<yc?-12:12),P.acc,'right',14,700);txt(x,'O',sx-10,yc+12,P.ink,'right',13,600);
+  dbl(x,xs,sx,H-16,P.ink,'D = '+nf(st.D,2)+' m');txt(x,'a',xs+10,yc-sep/2-8,P.ink,'left',13,600);
+  if(Math.abs(yM-yc)>18){x.beginPath();x.arc(xs,yc,40,Math.min(0,Math.atan2(yM-yc,sx-xs)),Math.max(0,Math.atan2(yM-yc,sx-xs)));x.strokeStyle=P.ink;x.stroke();txt(x,'θ',xs+48,yc+(yM>yc?10:-10),P.ink,'left',13,600)}
+  txt(x,'écran',sx+sw/2,10,P.mut,'center',12,500);if(sx+sw+60<W)txt(x,'x = '+nf(st.xm,1)+' mm',sx+sw+8,yM,P.acc,'left',13,600)}
+ {const{x,W,H}=fit(cb),ml=20,mr=20,bh=H*.56,X=v=>ml+(W-ml-mr)*(v+XM)/(2*XM);
+  for(let p=ml;p<W-mr;p+=1){const xmm=(p-ml)/(W-ml-mr)*2*XM-XM;x.fillStyle=rgb(col(xmm));x.fillRect(p,8,1.2,bh)}
+  const y=bh+14;line(x,[[X(-XM),y],[X(XM),y]],P.mut,1);for(let v=-XM;v<=XM;v++){const big=v%10===0,mid=v%5===0;line(x,[[X(v),y],[X(v),y+(big?10:mid?7:4)]],P.mut,1);if(big)txt(x,String(v),X(v),y+20,P.mut,'center',12,400)}
+  txt(x,'mm',W-mr,y+20,P.mut,'right',12,400);
+  const xm=X(st.xm);line(x,[[xm,2],[xm,bh+14]],P.acc,2);}
+ const dl=st.a*st.xm/(st.D*1000),r=dl*1e6/L,fr=((r%1)+1)%1;
+ setRead('#d8',st.ch?[['a',nf(st.a,2)+' mm'],['D',nf(st.D,2)+' m'],['Position de M',nf(st.xm,1)+' mm']]:[['Interfrange i = λD/a',nf(i,2)+' mm'],['Position de M : x',nf(st.xm,1)+' mm'],['δ = a·x/D',nf(dl*1e6,0)+' nm'],['δ / λ',nf(r,2)]]);
+ const v=$('#v8');if(st.ch){v.textContent='Défi en cours : mesure l\'interfrange sur la règle.';v.className='verdict'}else if(st.src==='white'){v.textContent='Lumière blanche : frange centrale blanche, puis franges irisées qui se brouillent vite.';v.className='verdict'}
+ else if(fr<.12||fr>.88){v.textContent='M est sur une frange brillante d\'ordre n = '+Math.round(r);v.className='verdict good'}else if(Math.abs(fr-.5)<.12){v.textContent='M est sur une frange sombre : δ ≈ '+(2*Math.floor(r)+1)+' × λ/2';v.className='verdict bad'}else{v.textContent='M est entre une frange brillante et une frange sombre.';v.className='verdict'}
+}};
+const chb=$('#b8-ch'),chq=$('#b8-q'),box=$('#ch8');
+chb.onclick=()=>{const as=[.2,.25,.3,.4,.5],Ds=[1.5,2,2.5];st.ch={lam:Math.round(430+Math.random()*240)};ra.set(as[Math.floor(Math.random()*as.length)]);rD.set(Ds[Math.floor(Math.random()*Ds.length)]);for(const e of[rl.el,ra.el,rD.el])e.disabled=true;box.hidden=false;chq.hidden=false;$('#ch8-t').textContent=`a = ${nf(st.a,2)} mm, D = ${nf(st.D,2)} m. Quelle est λ ?`;$('#ch8-r').textContent='';$('#ch8-in').value=''};
+chq.onclick=()=>{st.ch=null;for(const e of[rl.el,ra.el,rD.el])e.disabled=false;box.hidden=true;chq.hidden=true};
+$('#ch8-ok').onclick=()=>{const g=+$('#ch8-in').value,L=st.ch.lam,e=Math.abs(g-L)/L,out=$('#ch8-r');if(!g){out.textContent='Entre une valeur en nm.';return}out.textContent=e<.04?`Bravo ! λ = ${L} nm (écart ${nf(e*100,1)} %).`:`Pas encore (écart ${nf(e*100,0)} %). Rappel : λ = i·a/D. Mesure plusieurs interfranges.`;if(e<.04)out.insertAdjacentHTML('beforeend',' <button class="btn" id="ch8-sh">Voir en couleur</button>');const s=$('#ch8-sh');if(s)s.onclick=()=>{const l=st.ch.lam;chq.onclick();rl.set(l)}};
+}
+
+/* ---------- 9 RESEAU ---------- */
+{
+const st={n:600,lam:546,N:200,src:'mono'};
+rng('r9-n',st,'n',v=>nf(v,0));rng('r9-l',st,'lam',v=>nf(v,0)+' nm');rng('r9-N',st,'N',v=>nf(v,0));seg('g9-src',st,'src');
+const c=$('#c9');let tk='';
+mods.reseau={st:{run:false,t:0},draw(){
+ const a=1e6/st.n,{x,W,H}=fit(c),cx=W/2,cy=H-34,R=Math.min(W/2-34,H-70);
+ x.beginPath();x.arc(cx,cy,R,Math.PI,TAU);x.strokeStyle=P.line;x.lineWidth=1;x.stroke();
+ for(let d=-80;d<=80;d+=20){const t=d*Math.PI/180;line(x,[[cx+R*Math.sin(t),cy-R*Math.cos(t)],[cx+(R+6)*Math.sin(t),cy-(R+6)*Math.cos(t)]],P.mut,1);txt(x,d+'°',cx+(R+20)*Math.sin(t),cy-(R+20)*Math.cos(t),P.mut,'center',12,400)}
+ line(x,[[cx,H],[cx,cy]],st.src==='white'?P.ink:rgb(wl2rgb(st.lam)),3);
+ x.fillStyle=P.ink;x.fillRect(cx-60,cy-2,120,4);txt(x,'réseau',cx+66,cy+12,P.mut,'left',12,500);
+ const nmax=Math.ceil(a/st.lam)-1;
+ if(st.src==='white'){x.globalCompositeOperation=document.documentElement.dataset.theme==='dark'||matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?'lighter':'source-over';
+  for(let k=-6;k<=6;k++)for(let l=400;l<=700;l+=4){const s=k*l/a;if(Math.abs(s)>=1)continue;const t=Math.asin(s);line(x,[[cx,cy],[cx+R*Math.sin(t),cy-R*Math.cos(t)]],rgb(wl2rgb(l)),k===0?1:1.4)}x.globalCompositeOperation='source-over';line(x,[[cx,cy],[cx,cy-R]],P.ink,2)}
+ else for(let k=-nmax;k<=nmax;k++){const t=Math.asin(k*st.lam/a),w=1+3*Math.min(1,st.N/600);line(x,[[cx,cy],[cx+R*Math.sin(t),cy-R*Math.cos(t)]],rgb(wl2rgb(st.lam)),w);txt(x,'n = '+k,cx+(R*.78)*Math.sin(t)+(k===0?18:0),cy-(R*.78)*Math.cos(t)-10,P.ink,'center',13,600)}
+ setRead('#d9',[['Pas a = 1/(traits par mm)',nf(a/1000,2)+' µm'],['Ordre max. (sin θ < 1)',st.src==='white'?'selon λ':String(nmax)],['Doublet Hg : R nécessaire','≈ 289']]);
+ const key=[st.n,st.lam,st.N,st.src].join();if(key!==tk){tk=key;const rows=[];const nm=st.src==='white'?Math.ceil(a/700)-1:nmax;for(let k=1;k<=Math.max(nm,0);k++){const th=st.src==='white'?null:Math.asin(k*st.lam/a)*180/Math.PI,R2=st.N*k;rows.push(`<tr><td>${k}</td><td class="n">${th===null?'–':nf(th,1)+'°'}</td><td class="n">${R2}</td><td>${R2>=289?'séparé':'non séparé'}</td></tr>`)}
+  $('#t9').innerHTML=`<thead><tr><th>n</th><th>θ<sub>n</sub></th><th>R = N·n</th><th>Doublet Hg</th></tr></thead><tbody>${rows.join('')||'<tr><td colspan="4">Aucun ordre ≠ 0 : λ > a.</td></tr>'}</tbody>`}
+}};
+}
+
 /* ---------- MELDE : explication au ralenti ---------- */
 {
 const st={n:3,Tv:4,p:0,run:!reduce,tr:true,env:null};
@@ -561,11 +859,25 @@ const Q=[
 ['melde','Même corde à 96 Hz : on augmente la tension. Le nombre de fuseaux…',['diminue','augmente','reste le même'],'c augmente, donc λ = c/f augmente : moins de demi-longueurs d\'onde tiennent sur L.'],
 ['melde','Une guitariste raccourcit la partie vibrante d\'une corde avec son doigt. Le son devient…',['plus aigu','plus grave','seulement plus fort'],'f₁ = c/(2L) : L plus petit donne f₁ plus grand.'],
 ['melde','Corde de guitare de 0,65 m, fondamental 110 Hz. Célérité des ondes sur la corde ?',['143 m/s','71,5 m/s','169 m/s','286 m/s'],'c = 2L·f₁ = 2 × 0,65 × 110 = 143 m/s.'],
+['tuyaux','Tuyau ouvert d\'un côté, fermé de l\'autre, L = 0,85 m, c = 340 m/s. Fréquence fondamentale ?',['100 Hz','200 Hz','400 Hz','50 Hz'],'f₁ = c/(4L) = 340/3,4 = 100 Hz.'],
+['tuyaux','Pour ce même tuyau, quelle fréquence n\'est PAS une fréquence propre ?',['200 Hz','300 Hz','500 Hz','700 Hz'],'Seuls les harmoniques impairs existent : 100, 300, 500, 700 Hz…'],
+['tuyaux','À l\'extrémité fermée d\'un tuyau, les tranches d\'air…',['restent immobiles : c\'est un nœud','oscillent au maximum : c\'est un ventre'],'Le fond bloque le mouvement de l\'air : nœud de déplacement.'],
+['cuve','λ = 2 cm. Un point M est à 7 cm de S₁ et à 10 cm de S₂ (sources synchrones). En M…',['l\'amplitude est minimale','l\'amplitude est maximale','il ne se passe rien car M est trop loin'],'δ = 3 cm = 1,5 λ = 3 × λ/2 : nombre impair de demi-longueurs d\'onde.'],
+['cuve','Les points de la médiatrice de [S₁S₂] sont…',['sur une frange d\'amplitude maximale','sur une frange d\'amplitude nulle','immobiles'],'Sur la médiatrice d₁ = d₂, donc δ = 0 = 0·λ.'],
+['cuve','On soulève une des deux pointes : elle ne touche plus l\'eau. Les franges…',['disparaissent','se rapprochent','restent identiques'],'Avec une seule source, il n\'y a plus de superposition de deux ondes.'],
+['diffraction','On entend une personne derrière une porte ouverte sans la voir. Pourquoi ?',['λ du son est comparable à la largeur de la porte, λ de la lumière est minuscule','le son va plus vite que la lumière','la lumière ne se propage pas dans l\'air'],'La diffraction est importante quand l\'ouverture est de l\'ordre de λ.'],
+['diffraction','On élargit la fente de la cuve à ondes, λ restant fixe. La diffraction…',['devient moins marquée','devient plus marquée','ne change pas'],'Plus w/λ est grand, plus le faisceau reste rectiligne.'],
+['young','On double l\'écart a entre les fentes. L\'interfrange…',['est divisé par 2','double','ne change pas'],'i = λD/a est inversement proportionnel à a.'],
+['young','On remplace le laser rouge par un laser bleu. Les franges…',['se resserrent','s\'écartent','ne changent pas'],'λ bleu < λ rouge, et i = λD/a.'],
+['young','a = 0,25 mm, D = 1,5 m. On mesure 36 mm pour 10 interfranges. Longueur d\'onde ?',['600 nm','540 nm','3,6 µm','60 nm'],'i = 3,6 mm ; λ = i·a/D = 3,6·10⁻³ × 0,25·10⁻³ / 1,5 = 6,0·10⁻⁷ m.'],
+['young','Au centre O de l\'écran on observe…',['une frange brillante','une frange sombre','cela dépend de λ'],'En O, δ = 0 : interférence constructive pour toutes les couleurs.'],
+['reseau','Réseau de 500 traits/mm éclairé à 500 nm. Ordre le plus élevé observable ?',['3','4','2','500'],'a = 2 µm, n ≤ a/λ = 4. Mais n = 4 donnerait sin θ = 1 (θ = 90°) : invisible. Donc 3.'],
+['reseau','Pour séparer deux raies très proches, il faut…',['éclairer plus de fentes et observer dans un ordre plus élevé','éclairer moins de fentes','observer dans l\'ordre 0'],'R = N·|n| : il augmente avec N et avec l\'ordre. L\'ordre 0 ne sépare rien.']
 ];
-let ans={};try{ans=JSON.parse(localStorage.getItem('ondes-quiz-1ci')||'{}')}catch(e){}
-const save=()=>{try{localStorage.setItem('ondes-quiz-1ci',JSON.stringify(ans))}catch(e){}};
+let ans={};try{ans=JSON.parse(localStorage.getItem('ondes-quiz')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ondes-quiz',JSON.stringify(ans))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const names={propagation:'Propagation',periodes:'λ et T',superposition:'Superposition',melde:'Corde de Melde'};
+const names={propagation:'Propagation',periodes:'λ et T',superposition:'Superposition',melde:'Corde de Melde',tuyaux:'Tuyaux sonores',cuve:'Cuve à ondes',diffraction:'Diffraction',young:'Fentes de Young',reseau:'Réseau'};
 const order=Q.map((q,i)=>q[2].map((_,j)=>j).sort(()=>Math.random()-.5));
 function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${esc(q[1])}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${esc(q[2][j])}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${esc(q[3])}</p>`:''}</div>`}
 function renderQ(){for(const b of document.querySelectorAll('.qz[data-topic]')){const t=b.dataset.topic;b.innerHTML='<h3>Vérifie-toi</h3><div class="qs">'+Q.map((q,i)=>q[0]===t?card(i):'').join('')+'</div>'}
