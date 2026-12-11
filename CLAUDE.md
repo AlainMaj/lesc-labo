@@ -36,13 +36,19 @@ werkzeuge/              Hilfsskripte
 - `1ci/` – Anzeige „1CI“
 
 ## Thema Oscillations (1CB_1CC)
-- `1cb_1cc/oscillations/index.html`, Quelle: Kapitel „4. Oscillations“ (`4.pdf`, lokal). Gleicher Aufbau und Stil wie Ondes
+- `1cb_1cc/oscillations/index.html`, Quelle: Kapitel „4. Oscillations“ (`1CB_1CC_4.pdf`, lokal). Gleicher Aufbau und Stil wie Ondes
   (CSS und Hilfsfunktionen von dort übernommen).
 - Reiter: `#caracteristiques #rappel #horaire #periode #energie #amorties #resonance #quiz`.
 - Bezeichnungen wie im Kurs: Elongation `s`, Amplitude `s_m`, Rückstellkraft `F_τ = −C·s`, `s(t) = s_m sin(ωt + φ)`,
   Phasen nur 0, π/2, π, −π/2. Dämpfung als `s̈ + (2/τ)·ṡ + ω₀²·s = 0` (Amplitude ∝ e^(−t/τ)).
 - Quiz in localStorage `osc-quiz-1cb_1cc`.
 - In jedem Reiter Wahl Pendule élastique / Pendule simple (`sysSeg`, Elemente mit `data-s`).
+
+## Thema Oscillations (1CI)
+- `1ci/oscillations/index.html` wird aus der 1CB_1CC-Seite erzeugt: `python3 werkzeuge/oscillations_1ci.py`
+  (Quelle Kapitel „3. Oscillations“ der 1CI, `1CI_3-2.pdf`, lokal). Ohne Reiter Énergie, Dämpfung nur qualitativ
+  (kein τ). Nicht von Hand ändern. Code-Marker `<!-- ========== ENERGIE`, `/* ---------- 5 ENERGIE`, `/* ---------- 6 AMORTIES`
+  nicht umbenennen. Quiz in localStorage `osc-quiz-1ci`.
 
 ## Thema Ondes (1CB_1CC und 1CI)
 - `1cb_1cc/ondes/index.html` ist die **Quelle** (volles Kapitel, 10 Reiter). `1ci/ondes/index.html` wird daraus erzeugt:
