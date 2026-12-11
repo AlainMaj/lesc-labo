@@ -332,7 +332,7 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <div class="seg" id="g6-mode" role="group" aria-label="Affichage"><button data-v="inst" aria-pressed="true">Surface animée</button><button data-v="amp" aria-pressed="false">Amplitude</button></div>
 <div class="ctl"><label for="r6-l">Longueur d'onde λ <output id="r6-l-o"></output></label><input type="range" id="r6-l" min="0.8" max="3" step="0.05" value="1.5"></div>
 <div class="ctl"><label for="r6-d">Distance S₁S₂ <output id="r6-d-o"></output></label><input type="range" id="r6-d" min="2" max="12" step="0.1" value="6"></div>
-<div class="seg" id="g6-src" role="group" aria-label="Sources"><button data-v="2" aria-pressed="true">Deux pointes</button><button data-v="1" aria-pressed="false">Une seule pointe</button></div>
+<div class="seg" id="g6-src" role="group" aria-label="Sources"><button data-v="both" aria-pressed="true">S₁ et S₂</button><button data-v="s1" aria-pressed="false">S₁ seule</button><button data-v="s2" aria-pressed="false">S₂ seule</button></div>
 <button class="btn" id="b6-play"></button>
 <dl class="read" id="d6"></dl>
 <div class="verdict" id="v6"></div>
@@ -635,8 +635,8 @@ mods.tuyaux={st,draw(){
 
 /* ---------- 6 CUVE ---------- */
 {
-const st={lam:1.5,d:6,mode:'inst',ns:2,t:0,run:!reduce,M:null};
-rng('r6-l',st,'lam',v=>nf(v,2)+' cm');rng('r6-d',st,'d',v=>nf(v,1)+' cm');seg('g6-mode',st,'mode');seg('g6-src',st,'ns');play('b6-play',st);
+const st={lam:1.5,d:6,mode:'inst',src:'both',t:0,run:!reduce,M:null};
+rng('r6-l',st,'lam',v=>nf(v,2)+' cm');rng('r6-d',st,'d',v=>nf(v,1)+' cm');seg('g6-mode',st,'mode');seg('g6-src',st,'src');play('b6-play',st);
 const c=$('#c6'),off=document.createElement('canvas'),ox=off.getContext('2d');let img=null;
 const WW=30;
 function pos(e){const r=c.getBoundingClientRect(),k=r.width/WW;st.M={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
@@ -644,21 +644,21 @@ let drag=false;c.addEventListener('pointerdown',e=>{drag=true;pos(e)});addEventL
 mods.cuve={st,draw(){
  const{x,W,H}=fit(c),k=W/WW,HH=H/k,gw=Math.min(220,Math.round(W/3)),gh=Math.max(2,Math.round(gw*H/W));
  if(off.width!==gw||off.height!==gh){off.width=gw;off.height=gh;img=ox.createImageData(gw,gh)}
- const s1={x:WW/2-st.d/2,y:HH/2},s2={x:WW/2+st.d/2,y:HH/2},D=img.data,ph=st.t*.9;
+ const s1={x:WW/2-st.d/2,y:HH/2},s2={x:WW/2+st.d/2,y:HH/2},D=img.data,ph=st.t*.9,on1=st.src!=='s2',on2=st.src!=='s1',two=on1&&on2;
  if(!st.M)st.M={x:WW/2+5.2,y:HH/2-6};
  for(let j=0;j<gh;j++)for(let i=0;i<gw;i++){const X=(i+.5)*WW/gw,Y=(j+.5)*HH/gh,d1=Math.hypot(X-s1.x,Y-s1.y),d2=Math.hypot(X-s2.x,Y-s2.y);let v;
-  if(st.mode==='amp')v=st.ns===2?Math.abs(2*Math.cos(Math.PI*(d2-d1)/st.lam))-1:0;
-  else v=Math.sin(TAU*(ph-d1/st.lam))+(st.ns===2?Math.sin(TAU*(ph-d2/st.lam)):0),v=st.ns===2?v/2:v;
+  if(st.mode==='amp')v=two?Math.abs(2*Math.cos(Math.PI*(d2-d1)/st.lam))-1:0;
+  else v=(on1?Math.sin(TAU*(ph-d1/st.lam)):0)+(on2?Math.sin(TAU*(ph-d2/st.lam)):0),v=two?v/2:v;
   const q=(v+1)/2,o=4*(j*gw+i);D[o]=14+q*150;D[o+1]=52+q*178;D[o+2]=96+q*159;D[o+3]=255}
  ox.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.drawImage(off,0,0,W,H);
  const P2=p=>[p.x*k,p.y*k];
- line(x,[P2(s1),P2(st.M)],'#ffffffcc',1.5);if(st.ns===2)line(x,[P2(s2),P2(st.M)],'#ffd27acc',1.5);
- for(const[s,l]of[[s1,'S₁'],[s2,'S₂']]){if(l==='S₂'&&st.ns===1)continue;dot(x,...P2(s),6,'#ff6b78');x.fillStyle='#fff';x.font='600 13px Inter';x.textAlign='center';x.fillText(l,s.x*k,s.y*k+20)}
+ if(on1)line(x,[P2(s1),P2(st.M)],'#ffffffcc',1.5);if(on2)line(x,[P2(s2),P2(st.M)],'#ffd27acc',1.5);
+ for(const[s,l,on]of[[s1,'S₁',on1],[s2,'S₂',on2]]){if(!on){x.strokeStyle='#ffffff80';x.lineWidth=1.5;x.beginPath();x.arc(s.x*k,s.y*k,6,0,TAU);x.stroke();x.fillStyle='#ffffff80';x.font='600 13px Inter';x.textAlign='center';x.fillText(l+' (arrêtée)',s.x*k,s.y*k+20);continue}dot(x,...P2(s),6,'#ff6b78');x.fillStyle='#fff';x.font='600 13px Inter';x.textAlign='center';x.fillText(l,s.x*k,s.y*k+20)}
  const[mx,my]=P2(st.M);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(mx,my,8,0,TAU);x.stroke();x.fillStyle='#fff';x.font='700 14px Inter';x.textAlign='left';x.fillText('M',mx+11,my-8);
  x.fillStyle='#ffffffd9';x.font='12px Inter';x.textAlign='left';x.fillRect(12,H-26,5*k,3);x.fillText('5 cm',12,H-34);
  const d1=Math.hypot(st.M.x-s1.x,st.M.y-s1.y),d2=Math.hypot(st.M.x-s2.x,st.M.y-s2.y),dl=d2-d1,r=dl/st.lam,fr=((r%1)+1)%1;
- setRead('#d6',[['d₁ = S₁M',nf(d1,2)+' cm'],['d₂ = S₂M',st.ns===2?nf(d2,2)+' cm':'–'],['δ = d₂ − d₁',st.ns===2?nf(dl,2)+' cm':'–'],['δ / λ',st.ns===2?nf(r,2):'–'],['Franges max. entre S₁ et S₂',st.ns===2?String(2*Math.floor(st.d/st.lam-1e-9)+1):'–']]);
- const v=$('#v6');if(st.ns===1){v.textContent='Une seule source : ondes circulaires, pas de franges.';v.className='verdict'}
+ setRead('#d6',[['d₁ = S₁M',on1?nf(d1,2)+' cm':'–'],['d₂ = S₂M',on2?nf(d2,2)+' cm':'–'],['δ = d₂ − d₁',two?nf(dl,2)+' cm':'–'],['δ / λ',two?nf(r,2):'–'],['Franges max. entre S₁ et S₂',two?String(2*Math.floor(st.d/st.lam-1e-9)+1):'–']]);
+ const v=$('#v6');if(!two){v.textContent='Une seule source ('+(on1?'S₁':'S₂')+') : ondes circulaires centrées sur '+(on1?'S₁':'S₂')+', pas de franges.';v.className='verdict'}
  else if(fr<.12||fr>.88){v.textContent='Amplitude maximale : δ ≈ '+Math.round(r)+' λ (constructive)';v.className='verdict good'}
  else if(Math.abs(fr-.5)<.12){v.textContent='Amplitude minimale : δ ≈ '+(2*Math.floor(r)+1)+' × λ/2 (destructive)';v.className='verdict bad'}
  else{v.textContent='Amplitude intermédiaire : déplace M sur une frange.';v.className='verdict'}
