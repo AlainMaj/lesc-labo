@@ -327,7 +327,7 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <section class="sec" id="s-cuve" data-k="cuve" hidden>
 <div class="hd"><h2>Interférences dans une cuve à ondes</h2><p>Deux pointes synchrones frappent l'eau. Touche la cuve pour placer le point M.</p></div>
 <div class="lab">
-<div><div class="stage"><canvas id="c6"></canvas></div><p class="cap">Vue de dessus de la surface de l'eau. Mode « amplitude » : clair = forte agitation, sombre = eau presque immobile.</p></div>
+<div class="stack"><div class="stage"><canvas id="c6"></canvas></div><div class="stage sm"><canvas id="c6s"></canvas></div><p class="cap">En haut : vue de dessus de la surface de l'eau (mode « amplitude » : clair = forte agitation, sombre = eau presque immobile). En bas : vue de côté, coupe de la surface le long de la ligne pointillée qui passe par M (hauteurs agrandies). Déplace M pour changer la coupe.</p></div>
 <aside class="panel">
 <div class="seg" id="g6-mode" role="group" aria-label="Affichage"><button data-v="inst" aria-pressed="true">Surface animée</button><button data-v="amp" aria-pressed="false">Amplitude</button></div>
 <div class="ctl"><label for="r6-l">Longueur d'onde λ <output id="r6-l-o"></output></label><input type="range" id="r6-l" min="0.8" max="3" step="0.05" value="1.5"></div>
@@ -637,7 +637,7 @@ mods.tuyaux={st,draw(){
 {
 const st={lam:1.5,d:6,mode:'inst',src:'both',t:0,run:!reduce,M:null};
 rng('r6-l',st,'lam',v=>nf(v,2)+' cm');rng('r6-d',st,'d',v=>nf(v,1)+' cm');seg('g6-mode',st,'mode');seg('g6-src',st,'src');play('b6-play',st);
-const c=$('#c6'),off=document.createElement('canvas'),ox=off.getContext('2d');let img=null;
+const c=$('#c6'),cs=$('#c6s'),off=document.createElement('canvas'),ox=off.getContext('2d');let img=null;
 const WW=30;
 function pos(e){const r=c.getBoundingClientRect(),k=r.width/WW;st.M={x:(e.clientX-r.left)/k,y:(e.clientY-r.top)/k}}
 let drag=false;c.addEventListener('pointerdown',e=>{drag=true;pos(e)});addEventListener('pointerup',()=>drag=false);c.addEventListener('pointermove',e=>{if(drag)pos(e)});
@@ -656,6 +656,18 @@ mods.cuve={st,draw(){
  for(const[s,l,on]of[[s1,'S₁',on1],[s2,'S₂',on2]]){if(!on){x.strokeStyle='#ffffff80';x.lineWidth=1.5;x.beginPath();x.arc(s.x*k,s.y*k,6,0,TAU);x.stroke();x.fillStyle='#ffffff80';x.font='600 13px Inter';x.textAlign='center';x.fillText(l+' (arrêtée)',s.x*k,s.y*k+20);continue}dot(x,...P2(s),6,'#ff6b78');x.fillStyle='#fff';x.font='600 13px Inter';x.textAlign='center';x.fillText(l,s.x*k,s.y*k+20)}
  const[mx,my]=P2(st.M);x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(mx,my,8,0,TAU);x.stroke();x.fillStyle='#fff';x.font='700 14px Inter';x.textAlign='left';x.fillText('M',mx+11,my-8);
  x.fillStyle='#ffffffd9';x.font='12px Inter';x.textAlign='left';x.fillRect(12,H-26,5*k,3);x.fillText('5 cm',12,H-34);
+ line(x,[[0,my],[W,my]],'#ffffffaa',1.2,[6,5]);
+ /* vue de côté : coupe le long de y = y_M */
+ {const{x:y,W:Ws,H:Hs}=fit(cs),ks=Ws/WW,mid=Hs*.5,A=Hs*.3,surf=X=>{const d1=Math.hypot(X-s1.x,st.M.y-s1.y),d2=Math.hypot(X-s2.x,st.M.y-s2.y);const v=(on1?Math.sin(TAU*(ph-d1/st.lam)):0)+(on2?Math.sin(TAU*(ph-d2/st.lam)):0);return two?v/2:v};
+  const env=X=>{const d1=Math.hypot(X-s1.x,st.M.y-s1.y),d2=Math.hypot(X-s2.x,st.M.y-s2.y);return two?Math.abs(Math.cos(Math.PI*(d2-d1)/st.lam)):1};
+  const pts=[];for(let i=0;i<=Ws;i+=2){const X=i/ks;pts.push([i,mid-A*surf(X)])}
+  y.beginPath();y.moveTo(0,Hs);for(const[a,b]of pts)y.lineTo(a,b);y.lineTo(Ws,Hs);y.closePath();y.fillStyle=P.wave;y.globalAlpha=.25;y.fill();y.globalAlpha=1;
+  line(y,[[0,mid],[Ws,mid]],P.line,1,[3,4]);line(y,pts,P.wave,2.5);
+  if(st.mode==='amp'){const e1=[],e2=[];for(let i=0;i<=Ws;i+=2){const e=env(i/ks);e1.push([i,mid-A*e]);e2.push([i,mid+A*e])}line(y,e1,P.acc,1.5,[5,4]);line(y,e2,P.acc,1.5,[5,4])}
+  for(const[sx,l,on]of[[s1.x,'S₁',on1],[s2.x,'S₂',on2]]){const q=sx*ks;line(y,[[q,Hs-14],[q,Hs-4]],on?P.acc:P.line,2);txt(y,l,q,Hs-22,on?P.acc:P.mut,'center',12,700)}
+  const qm=st.M.x*ks,vm=mid-A*surf(st.M.x);line(y,[[qm,8],[qm,Hs-30]],P.ink,1,[2,3]);dot(y,qm,vm,5,P.ink);txt(y,'M',qm+8,14,P.ink,'left',13,700);
+  txt(y,'crête',8,14,P.mut,'left',11,600);txt(y,'creux',8,Hs-10,P.mut,'left',11,600);
+  if(st.mode==='amp')txt(y,'pointillés orange : amplitude en chaque point',Ws-8,14,P.acc,'right',11,600)}
  const d1=Math.hypot(st.M.x-s1.x,st.M.y-s1.y),d2=Math.hypot(st.M.x-s2.x,st.M.y-s2.y),dl=d2-d1,r=dl/st.lam,fr=((r%1)+1)%1;
  setRead('#d6',[['d₁ = S₁M',on1?nf(d1,2)+' cm':'–'],['d₂ = S₂M',on2?nf(d2,2)+' cm':'–'],['δ = d₂ − d₁',two?nf(dl,2)+' cm':'–'],['δ / λ',two?nf(r,2):'–'],['Franges max. entre S₁ et S₂',two?String(2*Math.floor(st.d/st.lam-1e-9)+1):'–']]);
  const v=$('#v6');if(!two){v.textContent='Une seule source ('+(on1?'S₁':'S₂')+') : ondes circulaires centrées sur '+(on1?'S₁':'S₂')+', pas de franges.';v.className='verdict'}
