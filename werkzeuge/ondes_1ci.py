@@ -1,9 +1,9 @@
-"""Erzeugt die Seite Ondes der 1CI (1ci/ondes/index.html) aus der Seite Ondes der 1C (1c/ondes/index.html).
+"""Erzeugt die Seite Ondes der 1CI (1ci/ondes/index.html) aus der Seite Ondes der 1CB_1CC (1cb_1cc/ondes/index.html).
 Entfernt die Reiter Tuyaux, Cuve, Diffraction, Young, Réseau samt Code, Quiz- und FAQ-Einträgen.
 Aufruf (im Repo-Ordner lesc-labo):  python3 werkzeuge/ondes_1ci.py  [ziel.html]
 """
 import re, sys
-src, dst = '1c/ondes/index.html', (sys.argv[1] if len(sys.argv) > 1 else '1ci/ondes/index.html')
+src, dst = '1cb_1cc/ondes/index.html', (sys.argv[1] if len(sys.argv) > 1 else '1ci/ondes/index.html')
 s = open(src, encoding='utf-8').read()
 def cut(s, a, b):
     i = s.index(a); j = s.index(b); assert i < j, (a, b); return s[:i] + s[j:]
@@ -22,7 +22,7 @@ reps = [
  ('<h1>Ondes et lumière</h1>', '<h1>Ondes</h1>'),
  ("Laboratoire interactif de physique sur les ondes et la lumière, en français, pour des élèves du secondaire. On y manipule des simulations animées : propagation sur une corde, longueur d'onde, superposition et réflexion, corde de Melde, tuyaux sonores, cuve à ondes, diffraction, fentes de Young et réseau.",
   "Laboratoire interactif de physique sur les ondes mécaniques, en français, pour des élèves du secondaire. On y manipule des simulations animées : propagation sur une corde, longueur d'onde et équation d'onde, superposition et réflexion, corde de Melde et instruments à cordes."),
- ('lesc-labo/1c/" target="_top">1C</a>', 'lesc-labo/1ci/" target="_top">1CI</a>'),
+ ('lesc-labo/1cb_1cc/" target="_top">1CB_1CC</a>', 'lesc-labo/1ci/" target="_top">1CI</a>'),
  ("localStorage.getItem('ondes-quiz')", "localStorage.getItem('ondes-quiz-1ci')"),
  ("localStorage.setItem('ondes-quiz',", "localStorage.setItem('ondes-quiz-1ci',"),
 ]

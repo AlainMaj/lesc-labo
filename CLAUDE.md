@@ -20,19 +20,23 @@ index.html              Startseite: eine Karte pro Klasse
 <klasse>/index.html     Klassenseite: eine Karte pro Thema
 <klasse>/<thema>/index.html   Themenseite (eine einzige HTML-Datei, kein Server nötig)
 werkzeuge/              Hilfsskripte
-ondes/1c, ondes/1ci     nur Weiterleitungen von alten Adressen, nicht ändern
+1c/, ondes/1c, ondes/1ci  nur Weiterleitungen von alten Adressen, nicht ändern
 ```
 - **Neue Klasse:** Ordner `<klasse>/` mit `index.html` (Kopie einer bestehenden Klassenseite anpassen) und eine
   Karte auf der Startseite.
 - **Neues Thema:** Ordner `<klasse>/<thema>/index.html` und eine Karte auf der Klassenseite.
-- Ordnernamen klein, ohne Akzente und Leerzeichen (z. B. `1c`, `2cb`, `optique`).
+- Ordnernamen klein, ohne Akzente und Leerzeichen (z. B. `1cb_1cc`, `1ci`, `optique`).
 - Jede Themenseite hat oben die Brotkrumen „LESC – Labo interactif › <Klasse>“ (absolute Links auf
   https://alainmaj.github.io/lesc-labo/…) und den Titel „<Thema> – LESC Labo interactif“.
-- Stil wie bisher: Farben siehe CSS-Variablen in `1c/ondes/index.html`, Schriften Sora (Titel) und Inter (Text),
+- Stil wie bisher: Farben siehe CSS-Variablen in `1cb_1cc/ondes/index.html`, Schriften Sora (Titel) und Inter (Text),
   helles und dunkles Farbschema über `light-dark()`.
 
-## Thema Ondes (1C und 1CI)
-- `1c/ondes/index.html` ist die **Quelle** (volles Kapitel, 10 Reiter). `1ci/ondes/index.html` wird daraus erzeugt:
+## Klassen
+- `1cb_1cc/` – Anzeige „1CB_1CC“ (früher „1C“)
+- `1ci/` – Anzeige „1CI“
+
+## Thema Ondes (1CB_1CC und 1CI)
+- `1cb_1cc/ondes/index.html` ist die **Quelle** (volles Kapitel, 10 Reiter). `1ci/ondes/index.html` wird daraus erzeugt:
   `python3 werkzeuge/ondes_1ci.py` (entfernt Tuyaux bis Réseau samt Code, Quiz- und FAQ-Einträgen, passt Titel,
   Brotkrumen und Speicher-Schlüssel an). Die 1CI-Datei nicht von Hand ändern, sonst geht es beim nächsten Erzeugen verloren.
 - Reiter per Hash: `#propagation #periodes #superposition #melde #tuyaux #cuve #diffraction #young #reseau #quiz`.
@@ -52,7 +56,7 @@ ondes/1c, ondes/1ci     nur Weiterleitungen von alten Adressen, nicht ändern
 Die Ondes-Seiten gibt es zusätzlich als öffentliche claude.ai-Artifacts (ältere Links, nur aus Alains Konto
 aktualisierbar). Hauptadresse ist GitHub. Wenn Alain Ondes ändert, auch diese neu veröffentlichen
 (`shared_live: "public"`, `artifact_title` = aktueller Titel):
-- 1C: Slug `da02a8bf-8539-45d2-bf4b-c4b81a555844`, https://claude.ai/artifact/TvQkHh6xj5Um3Jf2zYQaQ3,
+- 1CB_1CC: Slug `da02a8bf-8539-45d2-bf4b-c4b81a555844`, https://claude.ai/artifact/TvQkHh6xj5Um3Jf2zYQaQ3,
   Titel „Ondes et lumière – LESC Labo interactif“
 - 1CI: Slug `1f0446b9-df65-4d95-b58e-331566f60560`, https://claude.ai/artifact/4q9NZtifFY3PpJdqfJaLHV,
   Titel „Ondes (1CI) – LESC Labo interactif“
