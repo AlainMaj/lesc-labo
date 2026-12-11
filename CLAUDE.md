@@ -35,6 +35,14 @@ werkzeuge/              Hilfsskripte
 - `1cb_1cc/` – Anzeige „1CB_1CC“ (früher „1C“)
 - `1ci/` – Anzeige „1CI“
 
+## Thema Oscillations (1CB_1CC)
+- `1cb_1cc/oscillations/index.html`, Quelle: Kapitel „4. Oscillations“ (`4.pdf`, lokal). Gleicher Aufbau und Stil wie Ondes
+  (CSS und Hilfsfunktionen von dort übernommen).
+- Reiter: `#caracteristiques #rappel #horaire #periode #energie #amorties #resonance #quiz`.
+- Bezeichnungen wie im Kurs: Elongation `s`, Amplitude `s_m`, Rückstellkraft `F_τ = −C·s`, `s(t) = s_m sin(ωt + φ)`,
+  Phasen nur 0, π/2, π, −π/2. Dämpfung als `s̈ + (2/τ)·ṡ + ω₀²·s = 0` (Amplitude ∝ e^(−t/τ)).
+- Quiz in localStorage `osc-quiz-1cb_1cc`.
+
 ## Thema Ondes (1CB_1CC und 1CI)
 - `1cb_1cc/ondes/index.html` ist die **Quelle** (volles Kapitel, 10 Reiter). `1ci/ondes/index.html` wird daraus erzeugt:
   `python3 werkzeuge/ondes_1ci.py` (entfernt Tuyaux bis Réseau samt Code, Quiz- und FAQ-Einträgen, passt Titel,

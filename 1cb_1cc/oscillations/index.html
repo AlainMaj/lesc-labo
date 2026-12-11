@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oscillations – LESC Labo interactif</title>
+<meta name="claude:search" content="Laboratoire interactif de physique sur les oscillations mécaniques, en français, pour des élèves du secondaire : pendule élastique, pendule simple, force de rappel, oscillateur harmonique, équation horaire, période propre, énergie, oscillations amorties, oscillations forcées et résonance. Simulations animées, aide et quiz.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Même charte que « Ondes » : en-tête bleu nuit, bleu onde, ambre, rouge pour la force de rappel.
+   Chaque onglet : simulation à gauche, réglages et mesures à droite, notes, aide et quiz dessous. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1120);--ink:light-dark(#0d1b2a,#e7eef6);--mut:light-dark(#4f6276,#9db0c4);--pan:light-dark(#eef4fa,#111b2d);--line:light-dark(#cfdbe7,#26364f);--wave:light-dark(#1561c4,#5aa9ff);--w2:light-dark(#d97f00,#ffc04d);--acc:light-dark(#d92a3a,#ff6b78);--ok:light-dark(#0f7b4f,#46d39a);--stage:light-dark(#f7fafd,#0d1628);--deep:#0c2c52}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+.top{background:var(--deep);color:#fff;padding:22px max(5vw,16px) 0;position:relative;overflow:hidden}
+.top .brand{position:relative;color:#ffc04d99;font:600 13px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.top .brand a{color:#ffc04d;text-decoration:none}
+.top .brand a:hover{text-decoration:underline}
+.top h1{font-size:clamp(30px,4vw,44px);font-weight:600}
+.top p{margin:6px 0 16px;color:#bcd3ee;max-width:60ch}
+.top svg.deco{position:absolute;right:0;top:0;height:100%;width:min(46vw,560px);opacity:.55;pointer-events:none}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 14px;position:relative;scrollbar-width:thin}
+nav.tabs a{flex:none;color:#d6e6fa;text-decoration:none;padding:10px 14px;border-radius:999px;font-size:15px;font-weight:500;border:1px solid #ffffff2e}
+nav.tabs a:hover{background:#ffffff1a}
+nav.tabs a[aria-current=page]{background:#fff;color:var(--deep);border-color:#fff}
+nav.tabs a:focus-visible{outline:3px solid #ffc04d;outline-offset:2px}
+@media(min-width:900px){.top{position:sticky;top:-120px;z-index:5}}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(4vw,16px) 60px}
+.sec[hidden]{display:none}
+.hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin-bottom:16px}
+.hd h2{font-size:clamp(26px,3vw,34px);font-weight:600}
+.hd p{margin:0;color:var(--mut);max-width:70ch}
+.lab{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:12px}
+.stage{position:relative;height:clamp(280px,38vw,430px);background:var(--stage);border:1px solid var(--line);border-radius:14px;overflow:hidden;touch-action:none}
+.stage.tall{height:clamp(380px,46vw,520px)}
+.stage.sm{height:clamp(170px,18vw,210px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cap{font-size:13px;color:var(--mut);margin:4px 2px 0}
+.panel{background:var(--pan);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:500}
+output,.num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+input[type=range]{width:100%;height:32px;margin:2px 0 0;accent-color:var(--wave);cursor:pointer}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit}
+.seg button,.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true],.btn.pri{background:var(--wave);color:#fff;border-color:transparent}
+.seg button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--w2);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+dl.read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:15px}
+dl.read dt{color:var(--mut)}
+dl.read dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.verdict{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--wave) 14%,transparent);font-weight:600;font-size:15px}
+.verdict.good{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.verdict.bad{background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer}
+.chips button.on{border-color:var(--wave);color:var(--wave);font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 28px;margin-top:28px}
+.notes h3{font-size:19px;font-weight:600;margin:0 0 6px}
+.notes p,.notes li{max-width:68ch}
+.notes ul{padding-left:20px;margin:6px 0}
+.f{font-family:"STIX Two Text","Cambria Math",Georgia,serif;font-size:21px;background:var(--pan);border-radius:10px;padding:10px 16px;margin:10px 0;display:flex;flex-wrap:wrap;gap:6px 28px;align-items:center}
+.f i{font-style:italic}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 2px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.faq{margin-top:30px;background:var(--pan);border-radius:14px;padding:18px clamp(14px,2vw,24px)}
+.faq h3{font-size:19px;margin:0 0 4px}
+.faq>p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.faq input{width:100%;max-width:460px;font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:8px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq details:last-child{border-bottom:0}
+.faq summary{cursor:pointer;padding:12px 4px;font-weight:600;list-style-position:outside;margin-left:18px}
+.faq summary:focus-visible{outline:3px solid var(--w2);outline-offset:2px}
+.faq details>div{padding:0 4px 14px 22px;max-width:74ch}
+.faq details>div p{margin:0 0 8px}
+.faq .try{color:var(--wave);font-weight:500}
+.faq .tg{font-size:13px;color:var(--mut);font-weight:500;margin-left:6px}
+.faq .none{color:var(--mut);padding:10px 4px}
+.qz{margin-top:30px}
+.qz>h3{font-size:19px;margin-bottom:10px}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.q p{margin:0 0 10px;font-weight:500}
+.q .opts{display:grid;gap:6px}
+.q .opts button{text-align:left;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;font-size:15px}
+.q .opts button.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--bg))}
+.q .opts button.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
+.q .ex{margin:10px 0 0;font-size:15px;color:var(--mut)}
+.q .tag{font-size:13px;color:var(--mut);margin-bottom:4px}
+.score{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:18px}
+.score .big{font:600 clamp(34px,5vw,52px)/1 Sora,sans-serif;color:var(--wave)}
+input[type=number]{font:inherit;font-size:16px;width:7.5em;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.calc label{display:grid;gap:4px;font-size:14px}
+.calc input{width:100%}
+footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.f{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top">
+<svg class="deco" viewBox="0 0 560 200" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<g fill="none" stroke="#5aa9ff" stroke-width="1.4">
+<path d="M0 100 Q35 40 70 100 T140 100 T210 100 T280 100" opacity=".8"/>
+<path d="M0 100 Q35 70 70 100 T140 100 T210 100 T280 100" stroke="#ffc04d" opacity=".7"/>
+<line x1="430" y1="0" x2="470" y2="150"/><circle cx="470" cy="160" r="12"/>
+<path d="M380 150 A160 160 0 0 0 480 150" stroke-dasharray="4 5" opacity=".6"/>
+<path d="M300 40 l10 -12 l10 24 l10 -24 l10 24 l10 -24 l10 12" opacity=".7"/>
+</g></svg>
+<div class="brand"><a href="https://alainmaj.github.io/lesc-labo/" target="_top">LESC – Labo interactif</a> › <a href="https://alainmaj.github.io/lesc-labo/1cb_1cc/" target="_top">1CB_1CC</a></div>
+<h1>Oscillations</h1>
+<p>Laboratoire interactif : tire, lâche, change les paramètres et observe comment un oscillateur se comporte.</p>
+<nav class="tabs" id="tabs" aria-label="Chapitres">
+<a href="#caracteristiques">Caractéristiques</a>
+<a href="#rappel">Force de rappel</a>
+<a href="#horaire">Équation horaire</a>
+<a href="#periode">Période propre</a>
+<a href="#energie">Énergie</a>
+<a href="#amorties">Amorties</a>
+<a href="#resonance">Résonance</a>
+<a href="#quiz">Quiz</a>
+</nav>
+</header>
+
+<div id="pal" hidden><span data-k="ink" style="color:var(--ink)"></span><span data-k="mut" style="color:var(--mut)"></span><span data-k="line" style="color:var(--line)"></span><span data-k="wave" style="color:var(--wave)"></span><span data-k="w2" style="color:var(--w2)"></span><span data-k="acc" style="color:var(--acc)"></span><span data-k="ok" style="color:var(--ok)"></span><span data-k="bg" style="color:var(--stage)"></span></div>
+
+<main>
+<!-- ========== CARACTERISTIQUES ========== -->
+<section class="sec" id="s-caracteristiques" data-k="caracteristiques">
+<div class="hd"><h2>Un mouvement de va-et-vient</h2><p>Tire le solide avec le doigt (ou la souris), puis lâche-le. L'enregistreur trace son élongation au cours du temps.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c1a"></canvas></div><div class="stage sm"><canvas id="c1b"></canvas></div><p class="cap">En haut : pendule élastique horizontal sans frottement. En bas : enregistrement de l'élongation <i>s</i> pendant les 8 dernières secondes.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r1-a">Lâcher depuis s = <output id="r1-a-o"></output></label><input type="range" id="r1-a" min="1" max="12" step="0.5" value="6"></div>
+<div class="ctl"><label for="r1-T">Période T <output id="r1-T-o"></output></label><input type="range" id="r1-T" min="0.6" max="4" step="0.1" value="2"></div>
+<button class="btn" id="b1-play"></button>
+<dl class="read" id="d1"></dl>
+<div class="verdict" id="v1"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Le vocabulaire</h3>
+<ul><li><b>Position d'équilibre</b> : là où le solide resterait au repos. On y place l'origine O.</li>
+<li><b>Élongation <i>s</i></b> : position du solide repérée à partir de O, avec un signe (à droite +, à gauche −).</li>
+<li><b>Amplitude <i>s</i><sub>m</sub></b> : la plus grande élongation atteinte. L'élongation reste entre −<i>s</i><sub>m</sub> et +<i>s</i><sub>m</sub>.</li></ul></div>
+<div><h3>Période et fréquence</h3>
+<p>Le mouvement se répète : la durée d'une oscillation complète (aller et retour) est la <b>période</b> <i>T</i>, en secondes. La <b>fréquence</b> <i>f</i> compte les oscillations par seconde, en hertz.</p>
+<div class="f"><span><i>f</i> = <span class="fr"><span>1</span><span><i>T</i></span></span></span><span>[<i>f</i>] = Hz = s⁻¹</span></div>
+<p>Astuce de mesure : chronomètre plusieurs oscillations et divise par leur nombre.</p></div>
+<div><h3>Observe bien</h3>
+<p>Lâche le solide de plus ou moins loin : l'amplitude change… mais la période ? Compare les valeurs mesurées. C'est une propriété importante de l'oscillateur harmonique, on y reviendra.</p></div>
+</div>
+<div class="faq" data-topic="caracteristiques"></div>
+<div class="qz" data-topic="caracteristiques"></div>
+</section>
+
+<!-- ========== RAPPEL ========== -->
+<section class="sec" id="s-rappel" data-k="rappel" hidden>
+<div class="hd"><h2>La force de rappel</h2><p>La force qui ramène toujours le solide vers sa position d'équilibre. Est-elle proportionnelle à l'élongation ?</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c2a"></canvas></div><div class="stage sm"><canvas id="c2b"></canvas></div><p class="cap">En haut : les forces sur le solide (la force de rappel en rouge). En bas : force de rappel <i>F</i><sub>τ</sub> en fonction de l'élongation <i>s</i>.</p></div>
+<aside class="panel">
+<div class="seg" id="g2-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
+<div class="ctl" id="w2-ac"><label for="r2-ac">Amplitude <output id="r2-ac-o"></output></label><input type="range" id="r2-ac" min="1" max="10" step="0.5" value="8"></div>
+<div class="ctl" id="w2-ad" hidden><label for="r2-ad">Amplitude angulaire α<sub>m</sub> <output id="r2-ad-o"></output></label><input type="range" id="r2-ad" min="3" max="90" step="1" value="40"></div>
+<button class="btn" id="b2-play"></button>
+<dl class="read" id="d2"></dl>
+<div class="verdict" id="v2"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Pendule élastique horizontal</h3>
+<p>Poids et réaction du support se compensent. Seule la tension du ressort a une composante le long de la trajectoire. D'après la loi de Hooke :</p>
+<div class="f"><span><i>F</i><sub>τ</sub> = −<i>k</i> · <i>s</i></span></div>
+<p><i>k</i> : raideur du ressort (N/m). Le signe « − » : la force pointe toujours vers O, du côté opposé à l'élongation.</p></div>
+<div><h3>Pendule simple</h3>
+<p>Seul le poids a une composante tangentielle. Avec <i>s</i> = <i>L</i>·α :</p>
+<div class="f"><span><i>F</i><sub>τ</sub> = −<i>m g</i> sin α</span><span>≈ −<span class="fr"><span><i>m g</i></span><span><i>L</i></span></span> · <i>s</i></span></div>
+<p>L'approximation sin α ≈ α n'est bonne que pour les <b>petits angles</b> (α en radians, au-dessous de 0,1 rad environ). Pousse l'amplitude et regarde la courbe s'écarter de la droite.</p></div>
+<div><h3>Oscillateur harmonique</h3>
+<p>Un oscillateur est <b>harmonique</b> si sa force de rappel est proportionnelle à l'élongation :</p>
+<div class="f"><span><i>F</i><sub>τ</sub> = −<i>C</i> · <i>s</i></span><span><i>C</i> &gt; 0</span></div>
+<p>Pendule élastique : <i>C</i> = <i>k</i>. Pendule simple (petits angles) : <i>C</i> = <i>m g</i>/<i>L</i>.</p></div>
+</div>
+<div class="faq" data-topic="rappel"></div>
+<div class="qz" data-topic="rappel"></div>
+</section>
+
+<!-- ========== HORAIRE ========== -->
+<section class="sec" id="s-horaire" data-k="horaire" hidden>
+<div class="hd"><h2>L'équation horaire s(t)</h2><p>Un point qui tourne sur un cercle, vu de côté, fait exactement le mouvement d'un oscillateur harmonique.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage tall"><canvas id="c3"></canvas></div><p class="cap">À gauche : le point tourne à vitesse constante ; sa projection sur l'axe vertical donne <i>s</i>. À droite : <i>s</i>(<i>t</i>) sur deux périodes. Le cercle vide marque l'état à <i>t</i> = 0.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r3-a">Amplitude s<sub>m</sub> <output id="r3-a-o"></output></label><input type="range" id="r3-a" min="1" max="10" step="0.5" value="5"></div>
+<div class="ctl"><label for="r3-T">Période T <output id="r3-T-o"></output></label><input type="range" id="r3-T" min="0.5" max="4" step="0.1" value="2"></div>
+<div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Phase initiale φ</div><div class="seg" id="g3-phi" role="group" aria-label="Phase initiale"><button data-v="0" aria-pressed="true">0</button><button data-v="1" aria-pressed="false">π/2</button><button data-v="2" aria-pressed="false">π</button><button data-v="3" aria-pressed="false">−π/2</button></div></div>
+<div class="row"><button class="btn" id="b3-v" aria-pressed="false">Afficher v(t)</button><button class="btn" id="b3-acc" aria-pressed="false">Afficher a(t)</button></div>
+<button class="btn" id="b3-play"></button>
+<dl class="read" id="d3"></dl>
+<div class="verdict" id="v3"></div>
+<div style="border-top:1px solid var(--line);padding-top:12px"><b>Défi</b><p id="q3" style="margin:6px 0 8px"></p><div class="seg" id="g3-def"><button data-v="0">0</button><button data-v="1">π/2</button><button data-v="2">π</button><button data-v="3">−π/2</button></div><p id="q3-r" style="margin:8px 0 0;font-weight:600"></p><button class="btn" id="b3-new" style="margin-top:8px">Nouveau défi</button></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Les paramètres</h3>
+<div class="f"><span><i>s</i>(<i>t</i>) = <i>s</i><sub>m</sub> sin(ω<i>t</i> + φ)</span></div>
+<ul><li><i>s</i><sub>m</sub> : amplitude.</li><li>ω : <b>pulsation</b> (rad/s), la vitesse de rotation du point sur le cercle.</li><li>φ : <b>phase initiale</b>, la position du point sur le cercle à <i>t</i> = 0.</li><li>ω<i>t</i> + φ : la <b>phase</b> à l'instant <i>t</i>.</li></ul>
+<div class="f"><span>ω = <span class="fr"><span>2π</span><span><i>T</i></span></span> = 2π<i>f</i></span></div></div>
+<div><h3>Vitesse et accélération</h3>
+<p>En dérivant par rapport au temps :</p>
+<div class="f" style="font-size:18px"><span><i>v</i> = <i>s</i><sub>m</sub>ω cos(ω<i>t</i> + φ)</span><span><i>a</i> = −<i>s</i><sub>m</sub>ω² sin(ω<i>t</i> + φ) = −ω²<i>s</i></span></div>
+<p><i>v</i><sub>m</sub> = <i>s</i><sub>m</sub>ω et <i>a</i><sub>m</sub> = <i>s</i><sub>m</sub>ω². Affiche <i>v</i> et <i>a</i> : où la vitesse est-elle maximale ? Où l'accélération est-elle nulle ?</p></div>
+<div><h3>Trouver φ</h3>
+<p>Regarde l'état à <i>t</i> = 0 : <i>s</i><sub>0</sub> = <i>s</i><sub>m</sub> sin φ et le sens de départ (signe de cos φ).</p>
+<div class="scroll"><table><tr><th>À t = 0</th><th>φ</th></tr><tr><td>en O, part vers +</td><td>0</td></tr><tr><td>en +<i>s</i><sub>m</sub>, au repos</td><td>π/2</td></tr><tr><td>en O, part vers −</td><td>π</td></tr><tr><td>en −<i>s</i><sub>m</sub>, au repos</td><td>−π/2</td></tr></table></div></div>
+</div>
+<div class="faq" data-topic="horaire"></div>
+<div class="qz" data-topic="horaire"></div>
+</section>
+
+<!-- ========== PERIODE ========== -->
+<section class="sec" id="s-periode" data-k="periode" hidden>
+<div class="hd"><h2>De quoi dépend la période ?</h2><p>A est la référence (gris), B suit tes réglages (bleu). Les deux partent ensemble : lequel est le plus rapide ?</p></div>
+<div class="lab">
+<div class="stack"><div class="stage tall"><canvas id="c4"></canvas></div><p class="cap">Les deux oscillateurs sont relâchés en même temps à chaque changement de réglage.</p></div>
+<aside class="panel">
+<div class="seg" id="g4-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
+<div class="ctl" data-s="ela"><label for="r4-m">Masse m (B) <output id="r4-m-o"></output></label><input type="range" id="r4-m" min="50" max="2000" step="10" value="400"></div>
+<div class="ctl" data-s="ela"><label for="r4-k">Raideur k (B) <output id="r4-k-o"></output></label><input type="range" id="r4-k" min="1" max="50" step="0.5" value="4"></div>
+<div class="ctl" data-s="pen" hidden><label for="r4-L">Longueur L (B) <output id="r4-L-o"></output></label><input type="range" id="r4-L" min="0.1" max="2.5" step="0.05" value="1"></div>
+<div class="ctl" data-s="pen" hidden><label for="r4-mp">Masse m (B) <output id="r4-mp-o"></output></label><input type="range" id="r4-mp" min="50" max="1000" step="10" value="200"></div>
+<div data-s="pen" hidden><div style="font-size:14px;font-weight:500;margin-bottom:6px">Où se trouve B ?</div><div class="chips" id="h4-g"><button class="on" data-g="9.81">Terre</button><button data-g="1.62">Lune</button><button data-g="3.71">Mars</button><button data-g="24.8">Jupiter</button></div></div>
+<div class="ctl"><label for="r4-a">Amplitude <output id="r4-a-o"></output></label><input type="range" id="r4-a" min="1" max="10" step="0.5" value="6"></div>
+<div class="row"><button class="btn" id="b4-ref">B devient la référence</button><button class="btn" id="b4-play"></button></div>
+<dl class="read" id="d4"></dl>
+<div class="verdict" id="v4"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>La pulsation propre</h3>
+<p>La sinusoïde vérifie l'équation du mouvement à une condition : ω² = <i>C</i>/<i>m</i>. D'où :</p>
+<div class="f"><span>ω = √<span style="text-decoration:overline"><span class="fr"><span><i>C</i></span><span><i>m</i></span></span></span></span><span><i>T</i> = 2π √<span style="text-decoration:overline"><span class="fr"><span><i>m</i></span><span><i>C</i></span></span></span></span></div>
+<p>Seule ω dépend de l'oscillateur. L'amplitude et la phase initiale dépendent de la façon dont on le lance.</p></div>
+<div><h3>Les deux pendules</h3>
+<div class="f"><span>élastique : <i>T</i> = 2π√<span style="text-decoration:overline"><span class="fr"><span><i>m</i></span><span><i>k</i></span></span></span></span><span>simple : <i>T</i> = 2π√<span style="text-decoration:overline"><span class="fr"><span><i>L</i></span><span><i>g</i></span></span></span></span></div>
+<p>Pour le pendule simple, la masse a disparu ! Un objet plus lourd est plus fortement rappelé, mais il est aussi plus difficile à mettre en mouvement : les deux effets se compensent.</p></div>
+<div><h3>Teste les racines</h3>
+<ul><li>Multiplie <i>m</i> par 4 : <i>T</i> est multipliée par √4 = 2.</li><li>Multiplie <i>k</i> par 2 : <i>T</i> est divisée par √2 ≈ 1,41.</li><li>Change l'amplitude : rien ne change (oscillations harmoniques).</li></ul>
+<p>Clique sur « B devient la référence » pour comparer pas à pas.</p></div>
+</div>
+<div class="faq" data-topic="periode"></div>
+<div class="qz" data-topic="periode"></div>
+</section>
+
+<!-- ========== ENERGIE ========== -->
+<section class="sec" id="s-energie" data-k="energie" hidden>
+<div class="hd"><h2>Énergie de l'oscillateur</h2><p>Énergie cinétique et énergie potentielle s'échangent sans cesse. Leur somme, elle, reste constante… tant qu'il n'y a pas de frottements.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage tall"><canvas id="c5"></canvas></div><p class="cap">En bas à gauche : la parabole <i>E</i><sub>p</sub>(<i>s</i>). La bille montre l'état actuel ; le segment orange est l'énergie cinétique. À droite : les énergies en barres.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r5-k">Raideur k <output id="r5-k-o"></output></label><input type="range" id="r5-k" min="2" max="40" step="1" value="10"></div>
+<div class="ctl"><label for="r5-m">Masse m <output id="r5-m-o"></output></label><input type="range" id="r5-m" min="100" max="1000" step="10" value="400"></div>
+<div class="ctl"><label for="r5-a">Amplitude s<sub>m</sub> <output id="r5-a-o"></output></label><input type="range" id="r5-a" min="2" max="10" step="0.5" value="8"></div>
+<div class="row"><button class="btn" id="b5-fr" aria-pressed="false">Frottements : non</button><button class="btn" id="b5-re">Relancer</button><button class="btn" id="b5-play"></button></div>
+<dl class="read" id="d5"></dl>
+<div class="verdict" id="v5"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Énergie potentielle</h3>
+<p>Pour écarter le solide de O, il faut fournir un travail contre la force de rappel. Sur le graphique <i>F</i>(<i>s</i>), c'est l'aire d'un triangle :</p>
+<div class="f"><span><i>E</i><sub>p</sub> = <span class="fr"><span>1</span><span>2</span></span> <i>C</i> <i>s</i>²</span><span><i>E</i><sub>c</sub> = <span class="fr"><span>1</span><span>2</span></span> <i>m</i> <i>v</i>²</span></div>
+<p>L'origine est choisie à l'équilibre : <i>E</i><sub>p</sub> = 0 en O. La courbe est une parabole, minimale en O.</p></div>
+<div><h3>Conservation</h3>
+<div class="f"><span><i>E</i><sub>méc</sub> = <i>E</i><sub>c</sub> + <i>E</i><sub>p</sub> = <span class="fr"><span>1</span><span>2</span></span> <i>C</i> <i>s</i><sub>m</sub>² = <span class="fr"><span>1</span><span>2</span></span> <i>m</i> <i>v</i><sub>m</sub>²</span></div>
+<ul><li>Aux extrémités (<i>s</i> = ±<i>s</i><sub>m</sub>) : <i>v</i> = 0, tout est potentiel.</li><li>En O : <i>E</i><sub>p</sub> = 0, tout est cinétique, la vitesse est maximale.</li></ul>
+<p>Dériver <i>E</i><sub>méc</sub> = constante par rapport au temps redonne l'équation du mouvement <i>s̈</i> = −(<i>C</i>/<i>m</i>)·<i>s</i>.</p></div>
+<div><h3>Pour aller plus loin</h3>
+<p>Près de son minimum, presque toute courbe d'énergie potentielle ressemble à une parabole. C'est pourquoi tant de systèmes (molécules, ponts, cordes…) oscillent de façon harmonique pour de petites amplitudes : <i>C</i> est la courbure de <i>E</i><sub>p</sub>(<i>s</i>) au minimum.</p></div>
+</div>
+<div class="faq" data-topic="energie"></div>
+<div class="qz" data-topic="energie"></div>
+</section>
+
+<!-- ========== AMORTIES ========== -->
+<section class="sec" id="s-amorties" data-k="amorties" hidden>
+<div class="hd"><h2>Oscillations amorties</h2><p>Avec des frottements, l'oscillateur perd de l'énergie à chaque aller-retour. Que deviennent l'amplitude et la période ?</p></div>
+<div class="lab">
+<div class="stack"><div class="stage tall"><canvas id="c6"></canvas></div><p class="cap">En haut : le solide. En bas : son élongation au cours du temps depuis le lâcher, avec l'enveloppe en pointillés.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r6-g">Frottements <output id="r6-g-o"></output></label><input type="range" id="r6-g" min="0" max="1.2" step="0.02" value="0.2"></div>
+<div class="row"><button class="btn" id="b6-env" aria-pressed="true">Enveloppe : oui</button><button class="btn" id="b6-re">Relancer</button><button class="btn" id="b6-play"></button></div>
+<dl class="read" id="d6"></dl>
+<div class="verdict" id="v6"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Où va l'énergie ?</h3>
+<p>Le travail des forces de frottement est résistant : l'énergie mécanique diminue et se transforme en énergie thermique (le système et l'air s'échauffent un peu). Comme <i>E</i><sub>méc</sub> = ½ <i>C</i> <i>s</i><sub>m</sub>², l'amplitude diminue.</p></div>
+<div><h3>Pseudo-période</h3>
+<p>Le mouvement n'est plus vraiment périodique (il ne se répète pas à l'identique). Pourtant la durée d'un aller-retour reste la même : c'est la <b>pseudo-période</b>. Pour des frottements faibles, elle est presque égale à la période propre <i>T</i><sub>0</sub>.</p></div>
+<div><h3>Pour aller plus loin</h3>
+<p>Si l'énergie diminue chaque seconde du même pourcentage (frottement fluide, faible vitesse), l'amplitude décroît de façon exponentielle :</p>
+<div class="f"><span><i>s</i><sub>m</sub>(<i>t</i>) = <i>s</i><sub>m0</sub> e<sup>−<i>t</i>/τ</sup></span></div>
+<p>τ est la constante de temps : après une durée τ, il ne reste que 37 % de l'amplitude de départ.</p></div>
+</div>
+<div class="faq" data-topic="amorties"></div>
+<div class="qz" data-topic="amorties"></div>
+</section>
+
+<!-- ========== RESONANCE ========== -->
+<section class="sec" id="s-resonance" data-k="resonance" hidden>
+<div class="hd"><h2>Oscillations forcées et résonance</h2><p>Un moteur (l'excitateur) secoue le haut du ressort. Règle sa fréquence, attends le régime établi, et relève l'amplitude.</p></div>
+<div class="lab">
+<div class="stack"><div class="stage"><canvas id="c7a"></canvas></div><div class="stage"><canvas id="c7b"></canvas></div><p class="cap">En haut : le résonateur et les élongations au cours du temps (orange : excitateur, bleu : résonateur). En bas : la courbe de résonance ; chaque mesure en régime établi y ajoute un point.</p></div>
+<aside class="panel">
+<div class="ctl"><label for="r7-f">Fréquence de l'excitateur f <output id="r7-f-o"></output></label><input type="range" id="r7-f" min="0.05" max="1" step="0.01" value="0.25"></div>
+<div class="ctl"><label for="r7-g">Frottements <output id="r7-g-o"></output></label><input type="range" id="r7-g" min="0.1" max="1" step="0.05" value="0.15"></div>
+<div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Vitesse de la simulation</div><div class="seg" id="g7-sp" role="group" aria-label="Vitesse"><button data-v="1" aria-pressed="true">× 1</button><button data-v="4" aria-pressed="false">× 4</button></div></div>
+<div class="row"><button class="btn" id="b7-clr">Effacer les points</button><button class="btn" id="b7-play"></button></div>
+<dl class="read" id="d7"></dl>
+<div class="verdict" id="v7"></div>
+</aside>
+</div>
+<div class="notes">
+<div><h3>Oscillations libres et forcées</h3>
+<p>Lâché seul, l'oscillateur vibre à sa <b>fréquence propre</b> <i>f</i><sub>0</sub>, qui ne dépend que de lui. Soumis à une action périodique de fréquence <i>f</i>, il finit (en <b>régime établi</b>) par vibrer à la fréquence <i>f</i> de l'excitateur, pas à la sienne.</p></div>
+<div><h3>La résonance</h3>
+<p>L'amplitude des oscillations forcées dépend de <i>f</i>. Elle est maximale quand <i>f</i> ≈ <i>f</i><sub>0</sub> : c'est la <b>résonance</b>.</p>
+<ul><li>Frottements faibles : résonance <b>aiguë</b>, pic étroit et très haut.</li><li>Frottements forts : résonance <b>floue</b>, courbe aplatie, maximum plus faible.</li></ul>
+<p>Fais une série de mesures, puis augmente les frottements et recommence : les anciens points restent en gris.</p></div>
+<div><h3>Utile ou dangereuse</h3>
+<ul><li>Balançoire : de petites poussées au bon rythme donnent de grandes amplitudes.</li><li>Caisse d'un instrument : elle résonne et renforce le son des cordes.</li><li>Ponts, bâtiments, suspensions de voiture : une résonance peut les endommager. Les amortisseurs augmentent les frottements pour rendre la résonance floue.</li></ul></div>
+</div>
+<div class="faq" data-topic="resonance"></div>
+<div class="qz" data-topic="resonance"></div>
+</section>
+
+<!-- ========== QUIZ ========== -->
+<section class="sec" id="s-quiz" data-k="quiz" hidden>
+<div class="hd"><h2>Quiz : tout le chapitre</h2><p>Une seule tentative compte par question. Les explications apparaissent après ta réponse.</p></div>
+<div class="score"><span class="big" id="sc">0 / 0</span><span id="sc-t" style="color:var(--mut)"></span><button class="btn" id="sc-r">Recommencer</button></div>
+<div class="qs" id="qall"></div>
+</section>
+</main>
+<footer>Simulations et textes créés pour ce cours. Frottements négligés sauf dans les onglets « Amorties », « Énergie » (option) et « Résonance ».</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),TAU=Math.PI*2;
+const P={};
+function pal(){for(const s of document.querySelectorAll('#pal span'))P[s.dataset.k]=getComputedStyle(s).color}
+pal();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',pal);
+new MutationObserver(pal).observe(document.documentElement,{attributes:true});
+const nf=(v,n=2)=>Number(v).toLocaleString('fr-FR',{minimumFractionDigits:n,maximumFractionDigits:n});
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,r.width,r.height);return{x,W:r.width,H:r.height}}
+function rng(id,st,key,f){const el=$('#'+id),o=$('#'+id+'-o');const up=()=>{st[key]=+el.value;if(o)o.textContent=f?f(+el.value):el.value;st.ch&&st.ch()};el.addEventListener('input',up);up();return{el,set:v=>{el.value=v;up()}}}
+function seg(id,st,key,cb){const box=$('#'+id);box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const y of box.children)y.setAttribute('aria-pressed',y===b);st[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;cb&&cb()})}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play(id,st){const b=$('#'+id);const up=()=>b.textContent=st.run?'Pause':'Lecture';b.onclick=()=>{st.run=!st.run;up()};st.upPlay=up;up()}
+function line(x,pts,col,w=2,dash){x.beginPath();x.setLineDash(dash||[]);x.strokeStyle=col;x.lineWidth=w;pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();x.setLineDash([])}
+function txt(x,s,X,Y,col,al='left',sz=13,wt=500){x.font=`${wt} ${sz}px Inter,system-ui,sans-serif`;x.textAlign=al;x.textBaseline='middle';x.lineWidth=4;x.strokeStyle=P.bg;x.strokeText(s,X,Y);x.fillStyle=col;x.fillText(s,X,Y)}
+function dot(x,X,Y,r,col){x.beginPath();x.arc(X,Y,r,0,TAU);x.fillStyle=col;x.fill()}
+function arrow(x,x0,y0,x1,y1,col,w=1.5){line(x,[[x0,y0],[x1,y1]],col,w);const a=Math.atan2(y1-y0,x1-x0),h=8;x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));x.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));x.closePath();x.fillStyle=col;x.fill()}
+function dbl(x,x0,x1,y,col,lab){arrow(x,(x0+x1)/2,y,x0,y,col);arrow(x,(x0+x1)/2,y,x1,y,col);if(lab)txt(x,lab,(x0+x1)/2,y-11,col,'center',14,600)}
+function setRead(id,rows){$(id).innerHTML=rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}
+function axisX(x,X,y,max,step,unit,W){x.font='12px Inter,sans-serif';for(let v=0;v<=max+1e-9;v+=step){const p=X(v);line(x,[[p,y],[p,y+5]],P.mut,1);txt(x,nf(v,0)+(v===max?' '+unit:''),p,y+15,P.mut,v===max&&p>W-40?'right':'center',12,400)}}
+const mods={};let cur='caracteristiques';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function spring(x,ax,ay,bx,by,n,w,col){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux,lead=Math.min(10,L*.12);const pts=[[ax,ay],[ax+ux*lead,ay+uy*lead]];for(let i=0;i<n;i++){const t=lead+(L-2*lead)*(i+.5)/n,s=(i%2?-1:1)*w;pts.push([ax+ux*t+px*s,ay+uy*t+py*s])}pts.push([bx-ux*lead,by-uy*lead],[bx,by]);line(x,pts,col,1.6)}
+function wallV(x,X,y0,y1){line(x,[[X,y0],[X,y1]],P.mut,2);for(let y=y0;y<y1-2;y+=8)line(x,[[X,y],[X-7,y+7]],P.mut,1)}
+function wallH(x,x0,x1,Y){line(x,[[x0,Y],[x1,Y]],P.mut,2);for(let X=x0;X<x1-2;X+=8)line(x,[[X,Y],[X+7,Y-7]],P.mut,1)}
+function box(x,cx,cy,w,h,col){x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(cx-w/2,cy-h/2,w,h,5):x.rect(cx-w/2,cy-h/2,w,h);x.fill()}
+function hstep(st,w,dt){const c=Math.cos(w*dt),s=Math.sin(w*dt),s0=st.s,v0=st.v;st.s=s0*c+v0/w*s;st.v=-s0*w*s+v0*c}
+function rk(acc,st,dt){const n=Math.max(1,Math.ceil(dt/.004)),h=dt/n;for(let i=0;i<n;i++){const s=st.s,v=st.v,t=st.tt;const a1=acc(s,v,t),a2=acc(s+v*h/2,v+a1*h/2,t+h/2),a3=acc(s+(v+a1*h/2)*h/2,v+a2*h/2,t+h/2),a4=acc(s+(v+a2*h/2)*h,v+a3*h,t+h);st.s+=h/6*(v+2*(v+a1*h/2)+2*(v+a2*h/2)+(v+a3*h));st.v+=h/6*(a1+2*a2+2*a3+a4);st.tt+=h}}
+function tog(id,st,key,lab){const b=$('#'+id);const up=()=>{b.setAttribute('aria-pressed',st[key]);b.textContent=lab+(st[key]?'oui':'non')};b.onclick=()=>{st[key]=!st[key];up();st.ch&&st.ch(key)};up()}
+const cm=v=>nf(v*100,1)+' cm';
+
+/* ---------- 1 CARACTERISTIQUES ---------- */
+{
+const st={a:6,T:2,s:.06,v:0,t:0,run:!reduce,hist:[],drag:false,tr:0,flT:[0],lastV:0,maxT:[],wP:Math.PI};
+const ra=rng('r1-a',st,'a',v=>nf(v,1)+' cm');rng('r1-T',st,'T',v=>nf(v,1)+' s');play('b1-play',st);
+const release=s0=>{st.s=s0;st.v=0;st.tr=st.t;st.flT=[st.t];st.lastV=0;st.maxT=[]};
+ra.el.addEventListener('input',()=>release(st.a/100));
+$('#r1-T').addEventListener('input',()=>{const w=TAU/st.T;st.v*=w/st.wP;st.wP=w;st.tr=st.t;st.flT=[];st.maxT=[]});
+st.wP=TAU/st.T;
+const c=$('#c1a'),cb=$('#c1b');let geo={X0:0,sc:1};
+const px=e=>e.clientX-c.getBoundingClientRect().left;
+c.addEventListener('pointerdown',e=>{if(Math.abs(px(e)-(geo.X0+st.s*geo.sc))<60){st.drag=true;c.setPointerCapture(e.pointerId);st.s=clamp((px(e)-geo.X0)/geo.sc,-.12,.12);st.v=0}});
+c.addEventListener('pointermove',e=>{if(st.drag){st.s=clamp((px(e)-geo.X0)/geo.sc,-.12,.12);st.v=0}});
+const up=()=>{if(!st.drag)return;st.drag=false;release(st.s);ra.el.value=Math.round(Math.abs(st.s)*200)/2;$('#r1-a-o').textContent=nf(Math.abs(st.s)*100,1)+' cm';if(!st.run){st.run=true;st.upPlay()}};
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+mods.caracteristiques={st,draw(dt){
+ const w=TAU/st.T;
+ if(!st.drag&&dt>0){hstep(st,w,dt);if(st.v*st.lastV<0){st.flT.push(st.t);if(st.v<0)st.maxT.push(st.t)}if(st.v!==0)st.lastV=st.v}
+ if(dt>0||st.drag){st.hist.push([st.t,st.s]);while(st.hist.length&&st.hist[0][0]<st.t-8)st.hist.shift()}
+ const A=Math.hypot(st.s,st.v/w);
+ {const{x,W,H}=fit(c),ml=26,mr=26,iw=W-ml-mr,X0=ml+iw*.55,sc=iw*.38/.12,y0=H*.45,X=s=>X0+s*sc;geo={X0,sc};
+  wallV(x,ml,y0-50,y0+28);line(x,[[ml,y0+28],[W-mr,y0+28]],P.mut,1.5);
+  const bx=X(st.s);spring(x,ml,y0,bx-24,y0,14,9,P.ink);box(x,bx,y0+4,48,44,st.drag?P.acc:P.wave);
+  line(x,[[X(0),y0-58],[X(0),y0+64]],P.mut,1,[4,4]);txt(x,'O',X(0),y0+76,P.mut,'center',13,600);
+  for(let v=-12;v<=12;v+=2){const p=X(v/100);line(x,[[p,y0+28],[p,y0+34]],P.mut,1);if(v%4===0&&v)txt(x,(v>0?'+':'')+v,p,y0+44,P.mut,'center',11,400)}
+  txt(x,'s (cm)',W-mr,y0+44,P.mut,'right',11,400);
+  for(const sg of[-1,1]){const p=X(sg*A);line(x,[[p,y0-44],[p,y0+26]],P.w2,1,[2,4]);txt(x,(sg>0?'+':'−')+'s_m',p,y0-52,P.w2,'center',12,600)}
+  if(Math.abs(st.s)>.004){arrow(x,X(0),y0+60,bx,y0+60,P.acc,2);txt(x,'s = '+(st.s>0?'+':'')+nf(st.s*100,1)+' cm',(X(0)+bx)/2,y0+60-12,P.acc,'center',13,600)}
+  txt(x,st.drag?'Lâche pour libérer le solide':'Tire le solide, puis lâche-le',ml+12,22,P.mut,'left',13,500);}
+ {const{x,W,H}=fit(cb),ml=40,mr=16,X=t=>ml+(W-ml-mr)*(1-(st.t-t)/8),y0=H/2,K=(H/2-18)/.12;
+  line(x,[[ml,y0],[W-mr,y0]],P.line,1);line(x,[[ml,10],[ml,H-10]],P.line,1);txt(x,'s',ml-12,14,P.mut,'center',13,600);txt(x,'temps →',W-mr,H-10,P.mut,'right',11,400);
+  for(const sg of[-1,1])line(x,[[ml,y0-sg*A*K],[W-mr,y0-sg*A*K]],P.w2,1,[2,4]);
+  line(x,st.hist.map(h=>[X(h[0]),y0-h[1]*K]),P.wave,2.2);
+  const mt=st.maxT.filter(t=>t>st.t-8);if(mt.length>=2){const a=mt[mt.length-2],b=mt[mt.length-1];line(x,[[X(a),y0-A*K],[X(a),y0+A*K*.2]],P.ink,1,[2,3]);line(x,[[X(b),y0-A*K],[X(b),y0+A*K*.2]],P.ink,1,[2,3]);dbl(x,X(a),X(b),y0+A*K*.2+2,P.ink,'T')}}
+ const nf_=st.flT.length,n=Math.floor((nf_-1)/2),el=st.t-st.tr,Tm=nf_>=2?2*(st.flT[nf_-1]-st.flT[0])/(nf_-1):0;
+ setRead('#d1',[['Élongation s',(st.s>=0?'+':'')+nf(st.s*100,1)+' cm'],['Amplitude s_m',nf(A*100,1)+' cm'],['Durée depuis le lâcher',nf(el,1)+' s'],['Oscillations complètes',Math.max(0,n)],['T mesurée',Tm?nf(Tm,2)+' s':'…'],['f = 1/T',Tm?nf(1/Tm,2)+' Hz':'…']]);
+ const v=$('#v1');v.className='verdict';v.textContent=st.drag?'Le solide est retenu : il n\'oscille pas.':Math.abs(st.s)<A*.08?'Le solide passe par la position d\'équilibre (vitesse maximale).':Math.abs(st.s)>A*.97?'Le solide est à une extrémité : il s\'arrête un instant et repart.':'Le solide est ramené vers O, quel que soit le côté.';
+}};
+}
+
+/* ---------- 2 RAPPEL ---------- */
+{
+const K=4,M=.4,Lp=1,mp=.2,g=9.81;
+const st={sys:'ela',ac:8,ad:40,s:.08,v:0,tt:0,t:0,run:!reduce,maxT:[],lastV:0};
+const reset=()=>{if(st.sys==='ela'){st.s=st.ac/100}else{st.s=st.ad*Math.PI/180}st.v=0;st.maxT=[];st.lastV=0};
+rng('r2-ac',st,'ac',v=>nf(v,1)+' cm');rng('r2-ad',st,'ad',v=>v+'° = '+nf(v*Math.PI/180,2)+' rad');
+$('#r2-ac').addEventListener('input',reset);$('#r2-ad').addEventListener('input',reset);
+seg('g2-sys',st,'sys',()=>{$('#w2-ac').hidden=st.sys!=='ela';$('#w2-ad').hidden=st.sys==='ela';reset()});play('b2-play',st);reset();
+const ca=$('#c2a'),cb=$('#c2b');
+mods.rappel={st,draw(dt){
+ const ela=st.sys==='ela';
+ if(dt>0){if(ela)hstep(st,Math.sqrt(K/M),dt);else rk(a=>-g/Lp*Math.sin(a),st,dt);if(st.v*st.lastV<0&&st.v<0)st.maxT.push(st.t);if(st.v!==0)st.lastV=st.v}
+ const Tm=st.maxT.length>=2?st.maxT[st.maxT.length-1]-st.maxT[st.maxT.length-2]:0;
+ const sArc=ela?st.s:Lp*st.s,F=ela?-K*st.s:-mp*g*Math.sin(st.s);
+ {const{x,W,H}=fit(ca);
+  if(ela){const ml=26,iw=W-52,X0=ml+iw*.55,sc=iw*.38/.11,y0=H*.5,X=s=>X0+s*sc,bx=X(st.s);
+   wallV(x,ml,y0-50,y0+26);line(x,[[ml,y0+26],[W-26,y0+26]],P.mut,1.5);spring(x,ml,y0,bx-24,y0,14,9,P.ink);box(x,bx,y0+3,48,44,P.wave);
+   line(x,[[X(0),y0-80],[X(0),y0+60]],P.mut,1,[4,4]);txt(x,'O',X(0),y0+72,P.mut,'center',13,600);
+   arrow(x,bx,y0+3,bx,y0+58,P.ink,2);txt(x,'P',bx+12,y0+52,P.ink,'left',14,700);arrow(x,bx,y0+3,bx,y0-52,P.mut,2);txt(x,'R',bx+12,y0-48,P.mut,'left',14,700);
+   const fl=F/(K*.11)*90;if(Math.abs(fl)>3){arrow(x,bx,y0+3,bx+fl,y0+3,P.acc,3.5);txt(x,'T = F_τ',bx+fl/2,y0-34,P.acc,'center',14,700)}
+   txt(x,'P et R se compensent (non représentés à l\'échelle).',ml+12,22,P.mut,'left',12,400)}
+  else{const Lpx=Math.min(H-70,W*.42),ox=W/2,oy=24,a=st.s,mx=ox+Lpx*Math.sin(a),my=oy+Lpx*Math.cos(a),am=st.ad*Math.PI/180;
+   wallH(x,ox-40,ox+40,oy);line(x,[[ox,oy],[ox,oy+Lpx+30]],P.mut,1,[4,4]);
+   x.beginPath();x.setLineDash([3,5]);x.strokeStyle=P.line;x.lineWidth=1.5;x.arc(ox,oy,Lpx,Math.PI/2-am,Math.PI/2+am);x.stroke();x.setLineDash([]);
+   x.beginPath();x.strokeStyle=P.acc;x.lineWidth=2.5;x.arc(ox,oy,Lpx,Math.PI/2,Math.PI/2-a,a>0);x.stroke();
+   line(x,[[ox,oy],[mx,my]],P.ink,1.6);
+   const S=60,tx=Math.cos(a),ty=-Math.sin(a);
+   arrow(x,mx,my,mx,my+S,P.ink,2);txt(x,'P',mx+10,my+S-4,P.ink,'left',14,700);
+   const Tn=S*(Math.cos(a)+Lp*st.v*st.v/g);arrow(x,mx,my,mx-Tn*Math.sin(a),my-Tn*Math.cos(a),P.mut,2);txt(x,'T',mx-Tn*Math.sin(a)-10,my-Tn*Math.cos(a),P.mut,'right',14,700);
+   const Pt=-S*Math.sin(a);if(Math.abs(Pt)>3){arrow(x,mx,my,mx+Pt*tx,my+Pt*ty,P.acc,3);txt(x,'F_τ = P_τ',mx+Pt*tx+(Pt*tx>0?8:-8),my+Pt*ty-12,P.acc,Pt*tx>0?'left':'right',14,700)}
+   const Pn=S*Math.cos(a);line(x,[[mx,my],[mx+Pn*Math.sin(a),my+Pn*Math.cos(a)]],P.mut,1,[3,3]);
+   dot(x,mx,my,11,P.wave);txt(x,'α',ox+14,oy+36,P.mut,'left',14,600);
+   txt(x,'s = L·α (arc rouge)',14,H-16,P.acc,'left',12,500)}}
+ {const{x,W,H}=fit(cb),ml=46,mr=16,am=ela?.11:Math.max(.05,st.ad*Math.PI/180*1.1),xr=ela?am:Lp*am,X=s=>ml+(W-ml-mr)*(s+xr)/(2*xr);
+  const Fm=(ela?K*xr:mp*g*Math.sin(Math.min(am,Math.PI/2)))*1.15,y0=H/2,Y=f=>y0-f/Fm*(H/2-16);
+  line(x,[[ml,y0],[W-mr,y0]],P.line,1);line(x,[[X(0),8],[X(0),H-8]],P.line,1);txt(x,'s',W-mr,y0-10,P.mut,'right',13,600);txt(x,'F_τ',X(0)+8,14,P.mut,'left',13,600);
+  if(!ela){const pts=[];for(let i=0;i<=120;i++){const s=-xr+2*xr*i/120;pts.push([X(s),Y(-mp*g*s/Lp)])}line(x,pts,P.mut,1.5,[5,4]);txt(x,'−(mg/L)·s',X(-xr*.95),Y(mp*g*xr*.95/Lp)+(Y(mp*g*xr*.95/Lp)<20?14:-10),P.mut,'left',12,500)}
+  const pts=[];for(let i=0;i<=120;i++){const s=-xr+2*xr*i/120;pts.push([X(s),Y(ela?-K*s:-mp*g*Math.sin(s/Lp))])}line(x,pts,P.wave,2.5);
+  dot(x,X(sArc),Y(F),6,P.acc);
+  txt(x,(ela?'±'+nf(xr*100,0)+' cm':'±'+nf(xr*100,0)+' cm'),W-mr,H-10,P.mut,'right',11,400)}
+ if(ela)setRead('#d2',[['Élongation s',nf(st.s*100,1)+' cm'],['F_τ = −k·s',nf(F,2)+' N'],['F_τ / s',Math.abs(st.s)>.002?nf(F/st.s,2)+' N/m':'—'],['C = k',nf(K,1)+' N/m'],['T = 2π√(m/k)',nf(TAU*Math.sqrt(M/K),2)+' s'],['T mesurée',Tm?nf(Tm,2)+' s':'…']]);
+ else{const er=Math.abs(st.s)>1e-3?(st.s-Math.sin(st.s))/Math.sin(st.s)*100:0;setRead('#d2',[['α',nf(st.s*180/Math.PI,1)+'° = '+nf(st.s,3)+' rad'],['F_τ = −mg sin α',nf(F,3)+' N'],['Approximation −mg α',nf(-mp*g*st.s,3)+' N'],['Écart sin α / α',nf(Math.abs(er),1)+' %'],['T₀ = 2π√(L/g)',nf(TAU*Math.sqrt(Lp/g),2)+' s'],['T mesurée',Tm?nf(Tm,2)+' s':'…']])}
+ const v=$('#v2'),amr=st.ad*Math.PI/180;
+ if(ela){v.className='verdict good';v.textContent='F_τ est proportionnelle à s (une droite) : oscillateur harmonique, C = k.'}
+ else if(amr<=.1){v.className='verdict good';v.textContent='Petits angles (α_m ≤ 0,1 rad) : sin α ≈ α, la courbe se confond avec la droite. Quasi harmonique.'}
+ else{v.className='verdict bad';v.textContent='α_m = '+nf(amr,2)+' rad : la courbe s\'écarte de la droite, ce n\'est plus harmonique.'+(Tm?' T mesurée = '+nf(Tm,2)+' s au lieu de '+nf(TAU*Math.sqrt(Lp/g),2)+' s.':'')}
+}};
+}
+
+/* ---------- 3 HORAIRE ---------- */
+{
+const PH=[0,Math.PI/2,Math.PI,-Math.PI/2],PL=['','+ π/2','+ π','− π/2'],PN=['0','π/2','π','−π/2'];
+const st={a:5,T:2,phi:0,t:0,run:!reduce,sv:false,sa:false};
+rng('r3-a',st,'a',v=>nf(v,1)+' cm');rng('r3-T',st,'T',v=>nf(v,1)+' s');seg('g3-phi',st,'phi',()=>st.t=0);play('b3-play',st);
+for(const[id,k,l]of[['b3-v','sv','v(t)'],['b3-acc','sa','a(t)']]){const b=$('#'+id);b.onclick=()=>{st[k]=!st[k];b.setAttribute('aria-pressed',st[k]);b.textContent=(st[k]?'Masquer ':'Afficher ')+l}}
+const D=['Le solide passe par O en allant vers les s positifs.','Le solide est immobile à l\'extrémité s = +s_m.','Le solide passe par O en allant vers les s négatifs.','Le solide est immobile à l\'extrémité s = −s_m.'];let dq=1;
+const newQ=()=>{let n;do n=Math.floor(Math.random()*4);while(n===dq);dq=n;$('#q3').textContent='À t = 0 : '+D[dq].charAt(0).toLowerCase()+D[dq].slice(1)+' Quelle est la phase initiale ?';$('#q3-r').textContent=''};newQ();
+$('#b3-new').onclick=newQ;
+$('#g3-def').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=$('#q3-r'),k=+b.dataset.v;if(k===dq){r.style.color='var(--ok)';r.textContent='Exact ! φ = '+PN[dq]+'. Vérifie avec l\'animation.'}else{r.style.color='var(--acc)';r.textContent='Non : avec φ = '+PN[k]+', s₀ = s_m·sin φ = '+['0','+s_m','0','−s_m'][k]+(k%2===0?' et le départ se fait vers '+(k===0?'+':'−'):' au repos')+'. Réessaie.'}});
+const c=$('#c3');
+mods.horaire={st,draw(){
+ const{x,W,H}=fit(c),w=TAU/st.T,ph=PH[st.phi],sm=st.a/100,vm=sm*w,am=sm*w*w;
+ const cw=Math.min(H*.7,W*.34),R=cw*.42,cx=18+cw/2,cy=H/2,g0=cx+R+34,g1=W-16,TT=2*st.T,X=t=>g0+(g1-g0)*t/TT;
+ const tm=st.t%TT,th=w*st.t+ph;
+ x.beginPath();x.arc(cx,cy,R,0,TAU);x.strokeStyle=P.line;x.lineWidth=1.5;x.stroke();
+ line(x,[[cx-R-8,cy],[cx+R+8,cy]],P.line,1);line(x,[[cx,cy-R-14],[cx,cy+R+14]],P.mut,1.2);txt(x,'s',cx+8,cy-R-10,P.mut,'left',13,600);
+ const p0x=cx+R*Math.cos(ph),p0y=cy-R*Math.sin(ph);x.beginPath();x.arc(p0x,p0y,6,0,TAU);x.strokeStyle=P.mut;x.lineWidth=2;x.stroke();
+ const px=cx+R*Math.cos(th),py=cy-R*Math.sin(th);line(x,[[cx,cy],[px,py]],P.mut,1.5);
+ x.beginPath();x.strokeStyle=P.w2;x.lineWidth=2;const a0=-(((th%TAU)+TAU)%TAU);x.arc(cx,cy,R*.28,0,a0,true);x.stroke();
+ line(x,[[px,py],[cx,py]],P.mut,1,[2,3]);dot(x,px,py,6,P.wave);box(x,cx,py,16,12,P.acc);
+ txt(x,'ωt + φ',cx+R*.3+4,cy-12,P.w2,'left',12,600);
+ line(x,[[g0,cy],[g1,cy]],P.line,1);line(x,[[g0,cy-R-14],[g0,cy+R+14]],P.line,1);
+ for(let k=1;k<=4;k++){const p=X(k*st.T/2);line(x,[[p,cy-4],[p,cy+4]],P.mut,1);txt(x,['T/2','T','3T/2','2T'][k-1],p,cy+16,P.mut,'center',12,500)}
+ txt(x,'+s_m',g0-6,cy-R,P.mut,'right',11,500);txt(x,'−s_m',g0-6,cy+R,P.mut,'right',11,500);txt(x,'t',g1,cy-10,P.mut,'right',13,600);
+ const curve=(f,col)=>{const pts=[];for(let i=0;i<=300;i++){const t=TT*i/300;pts.push([X(t),cy-R*f(w*t+ph)])}line(x,pts,col,2.4)};
+ if(st.sa)curve(u=>-Math.sin(u),P.acc);if(st.sv)curve(Math.cos,P.w2);curve(Math.sin,P.wave);
+ x.beginPath();x.arc(X(0),cy-R*Math.sin(ph),6,0,TAU);x.strokeStyle=P.mut;x.lineWidth=2;x.stroke();
+ line(x,[[X(tm),cy-R-10],[X(tm),cy+R+10]],P.mut,1,[2,3]);line(x,[[cx,py],[X(tm),py]],P.wave,1,[2,4]);dot(x,X(tm),py,5.5,P.wave);
+ if(st.sv){dot(x,X(tm),cy-R*Math.cos(th),4.5,P.w2);txt(x,'v',g1-4,cy-R*Math.cos(w*TT+ph)-12,P.w2,'right',13,700)}
+ if(st.sa){dot(x,X(tm),cy+R*Math.sin(th),4.5,P.acc);txt(x,'a',g1-4,cy+R*Math.sin(w*TT+ph)+12,P.acc,'right',13,700)}
+ if(st.sv||st.sa)txt(x,'Courbes v et a à des échelles différentes de s.',g0+6,H-12,P.mut,'left',11,400);
+ const s=sm*Math.sin(th),vv=vm*Math.cos(th);
+ setRead('#d3',[['ω = 2π/T',nf(w,2)+' rad/s'],['s₀ = s_m·sin φ',(Math.sin(ph)>=0?'+':'')+nf(sm*Math.sin(ph)*100,1)+' cm'],['s maintenant',nf(s*100,1)+' cm'],['v_m = s_m·ω',nf(vm,3)+' m/s'],['a_m = s_m·ω²',nf(am,3)+' m/s²']]);
+ $('#d3').insertAdjacentHTML('beforeend',`<dt style="grid-column:1/-1">Équation horaire (SI)</dt><dd style="grid-column:1/-1;text-align:left;font-family:'STIX Two Text',serif;font-size:17px">s(t) = ${nf(sm,3)} sin(${nf(w,2)} t ${PL[st.phi]})<br>v(t) = ${nf(vm,3)} cos(${nf(w,2)} t ${PL[st.phi]})</dd>`);
+ const v=$('#v3');v.className='verdict';v.textContent='À t = 0 : '+D[st.phi].charAt(0).toLowerCase()+D[st.phi].slice(1);
+}};
+}
+
+/* ---------- 4 PERIODE ---------- */
+{
+const st={sys:'ela',m:400,k:4,L:1,mp:200,g:9.81,a:6,t:0,t0:0,run:!reduce};
+const ref={m:400,k:4,L:1,mp:200,g:9.81};
+const restart=()=>st.t0=st.t;
+for(const[id,k,f]of[['r4-m','m',v=>v+' g'],['r4-k','k',v=>nf(v,1)+' N/m'],['r4-L','L',v=>nf(v,2)+' m'],['r4-mp','mp',v=>v+' g'],['r4-a','a',v=>st.sys==='ela'?nf(v,1)+' cm':nf(v,1)+'°']]){rng(id,st,k,f);$('#'+id).addEventListener('input',restart)}
+const upA=()=>$('#r4-a-o').textContent=st.sys==='ela'?nf(st.a,1)+' cm':nf(st.a,1)+'°';
+seg('g4-sys',st,'sys',()=>{for(const e of document.querySelectorAll('#s-periode [data-s]'))e.hidden=e.dataset.s!==st.sys;upA();restart()});
+const gn={'9.81':'Terre','1.62':'Lune','3.71':'Mars','24.8':'Jupiter'};
+$('#h4-g').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.g=+b.dataset.g;for(const y of $('#h4-g').children)y.classList.toggle('on',y===b);restart()});
+$('#b4-ref').onclick=()=>{Object.assign(ref,{m:st.m,k:st.k,L:st.L,mp:st.mp,g:st.g});restart()};play('b4-play',st);
+const c=$('#c4');
+const Tof=o=>st.sys==='ela'?TAU*Math.sqrt(o.m/1000/o.k):TAU*Math.sqrt(o.L/o.g);
+mods.periode={st,draw(){
+ const{x,W,H}=fit(c),tp=st.t-st.t0,TA=Tof(ref),TB=Tof(st),cA=Math.cos(TAU*tp/TA),cB=Math.cos(TAU*tp/TB);
+ if(st.sys==='ela'){const ml=26,iw=W-52,X0=ml+iw*.55,sc=iw*.36/.1,X=s=>X0+s*sc,a=st.a/100;
+  for(const[row,o,cc,col,lab]of[[H*.3,ref,cA,P.mut,'A'],[H*.72,st,cB,P.wave,'B']]){const bs=24+22*Math.cbrt(o.m/1000),bx=X(a*cc);
+   wallV(x,ml,row-46,row+bs/2+4);line(x,[[ml,row+bs/2+4],[W-26,row+bs/2+4]],P.mut,1.5);
+   spring(x,ml,row,bx-bs/2,row,Math.round(8+o.k/4),8,P.ink);box(x,bx,row,bs,bs,col);
+   line(x,[[X(0),row-50],[X(0),row+bs/2+4]],P.line,1,[3,4]);
+   txt(x,lab+' : m = '+o.m+' g, k = '+nf(o.k,1)+' N/m',ml+12,row-52,col===P.mut?P.mut:P.wave,'left',13,600)}}
+ else{const Lm=Math.max(ref.L,st.L),Lmax=H-80,a=st.a*Math.PI/180;
+  for(const[cxp,o,cc,col,lab]of[[W*.28,ref,cA,P.mut,'A'],[W*.72,st,cB,P.wave,'B']]){const Lpx=Lmax*o.L/Lm,an=a*cc,mx=cxp+Lpx*Math.sin(an),my=40+Lpx*Math.cos(an),r=7+7*Math.cbrt(o.mp/1000);
+   wallH(x,cxp-30,cxp+30,40);line(x,[[cxp,40],[cxp,40+Lpx+16]],P.line,1,[3,4]);line(x,[[cxp,40],[mx,my]],P.ink,1.5);dot(x,mx,my,r,col);
+   txt(x,lab+' : L = '+nf(o.L,2)+' m, '+gn[String(o.g)],cxp,20,col===P.mut?P.mut:P.wave,'center',13,600)}}
+ const nA=Math.floor(tp/TA),nB=Math.floor(tp/TB),r=TB/TA;
+ const fB=st.sys==='ela'?`2π√(${nf(st.m/1000,2)}/${nf(st.k,1)})`:`2π√(${nf(st.L,2)}/${nf(st.g,2)})`;
+ setRead('#d4',[['T_A (référence)',nf(TA,2)+' s'],['T_B = '+fB,nf(TB,2)+' s'],['T_B / T_A',nf(r,2)],['f_B = 1/T_B',nf(1/TB,2)+' Hz'],['Oscillations A / B',nA+' / '+nB]]);
+ const v=$('#v4');v.className='verdict'+(Math.abs(r-1)<.02?' good':'');
+ v.textContent=Math.abs(r-1)<.02?'Même période pour A et B.'+(st.sys==='pen'&&ref.mp!==st.mp?' La masse n\'a aucun effet sur le pendule simple !':''):r>1?'B est plus lent : sa période est '+nf(r,2)+' fois plus grande.':'B est plus rapide : sa période est '+nf(1/r,2)+' fois plus petite.';
+}};
+}
+
+/* ---------- 5 ENERGIE ---------- */
+{
+const st={k:10,m:400,a:8,fr:false,s:.08,v:0,tt:0,t:0,run:!reduce,E0:0};
+const reset=()=>{st.s=st.a/100;st.v=0;st.E0=.5*st.k*st.s*st.s};
+rng('r5-k',st,'k',v=>v+' N/m');rng('r5-m',st,'m',v=>v+' g');rng('r5-a',st,'a',v=>nf(v,1)+' cm');
+for(const id of['r5-k','r5-m','r5-a'])$('#'+id).addEventListener('input',reset);
+st.ch=k=>{if(k==='fr')reset()};tog('b5-fr',st,'fr','Frottements : ');$('#b5-re').onclick=reset;play('b5-play',st);reset();
+const c=$('#c5');
+mods.energie={st,draw(dt){
+ const m=st.m/1000,w=Math.sqrt(st.k/m);
+ if(dt>0){if(st.fr)rk((s,v)=>-st.k/m*s-.24*v,st,dt);else hstep(st,w,dt)}
+ const Ep=.5*st.k*st.s*st.s,Ec=.5*m*st.v*st.v,Em=Ep+Ec,Eth=Math.max(0,st.E0-Em),E0=st.E0;
+ const{x,W,H}=fit(c),top=H*.3;
+ {const ml=26,iw=W-52,X0=ml+iw*.55,sc=iw*.38/.11,y0=top*.55,bx=X0+st.s*sc;
+  wallV(x,ml,y0-30,y0+22);line(x,[[ml,y0+22],[W-26,y0+22]],P.mut,1.5);spring(x,ml,y0,bx-20,y0,14,7,P.ink);box(x,bx,y0+2,40,36,P.wave);line(x,[[X0,y0-34],[X0,y0+30]],P.mut,1,[3,4]);}
+ line(x,[[0,top],[W,top]],P.line,1);
+ const gw=W*.62,gl=44,gr=gw-10,gt=top+26,gb=H-30,xr=st.a/100*1.15,X=s=>gl+(gr-gl)*(s+xr)/(2*xr),Y=e=>gb-(gb-gt)*e/(E0*1.4||1);
+ line(x,[[gl,gb],[gr,gb]],P.line,1);line(x,[[X(0),gt-8],[X(0),gb]],P.line,1);txt(x,'s',gr,gb+14,P.mut,'right',13,600);txt(x,'E',X(0)+8,gt-4,P.mut,'left',13,600);
+ const pts=[];for(let i=0;i<=120;i++){const s=-xr+2*xr*i/120;pts.push([X(s),Y(.5*st.k*s*s)])}line(x,pts,P.wave,2.2);
+ line(x,[[gl,Y(Em)],[gr,Y(Em)]],P.ink,1.5,[5,4]);txt(x,'E_méc',gl+4,Y(Em)-10,P.ink,'left',12,600);
+ line(x,[[X(st.s),Y(Ep)],[X(st.s),Y(Em)]],P.w2,4);dot(x,X(st.s),Y(Ep),7,P.wave);
+ if(Ec>E0*.08)txt(x,'E_c',X(st.s)+8,(Y(Ep)+Y(Em))/2,P.w2,'left',12,700);
+ const bars=[['E_p',Ep,P.wave],['E_c',Ec,P.w2],['E_méc',Em,P.ink]];if(st.fr)bars.push(['E_th',Eth,P.acc]);
+ const bx0=gw+10,bw=(W-bx0-16)/bars.length;
+ bars.forEach(([l,e,col],i)=>{const h=(gb-gt)*e/(E0*1.4||1),xx=bx0+i*bw+bw*.18;x.fillStyle=col;x.fillRect(xx,gb-h,bw*.64,h);txt(x,l,xx+bw*.32,gb+14,col,'center',12,700);txt(x,nf(e*1000,1),xx+bw*.32,gb-h-10,P.ink,'center',11,600)});
+ txt(x,'énergies en mJ',W-16,gt-4,P.mut,'right',11,400);
+ setRead('#d5',[['Élongation s',nf(st.s*100,1)+' cm'],['Vitesse v',nf(st.v,3)+' m/s'],['E_p = ½ k s²',nf(Ep*1000,1)+' mJ'],['E_c = ½ m v²',nf(Ec*1000,1)+' mJ'],['E_méc',nf(Em*1000,1)+' mJ'],['v_m = s_m·√(k/m)',nf(st.a/100*w,3)+' m/s']]);
+ const v=$('#v5');v.className='verdict'+(st.fr?' bad':' good');v.textContent=st.fr?'Frottements : E_méc diminue, l\'énergie perdue devient de l\'énergie thermique ('+nf(Eth*1000,1)+' mJ).':'Sans frottement : E_méc reste constante, seule la répartition entre E_c et E_p change.';
+}};
+}
+
+/* ---------- 6 AMORTIES ---------- */
+{
+const w0=Math.PI,A0=.08;
+const st={g:.2,env:true,s:A0,v:0,tt:0,t:0,tr:0,run:!reduce,hist:[],maxT:[],maxS:[],lastV:0};
+const reset=()=>{st.s=A0;st.v=0;st.tr=st.t;st.hist=[];st.maxT=[];st.maxS=[];st.lastV=0};
+rng('r6-g',st,'g',v=>v===0?'aucun':'τ = '+nf(1/v,1)+' s');$('#r6-g').addEventListener('input',reset);
+tog('b6-env',st,'env','Enveloppe : ');$('#b6-re').onclick=reset;play('b6-play',st);
+const c=$('#c6');
+mods.amorties={st,draw(dt){
+ if(dt>0){rk((s,v)=>-w0*w0*s-2*st.g*v,st,dt);if(st.v*st.lastV<0&&st.v<0){st.maxT.push(st.t);st.maxS.push(st.s)}if(st.v!==0)st.lastV=st.v;st.hist.push([st.t-st.tr,st.s])}
+ const el=st.t-st.tr;while(st.hist.length&&st.hist[0][0]<el-20)st.hist.shift();
+ const{x,W,H}=fit(c),top=H*.28;
+ {const ml=26,iw=W-52,X0=ml+iw*.55,sc=iw*.38/.09,y0=top*.55,bx=X0+st.s*sc;
+  wallV(x,ml,y0-28,y0+22);line(x,[[ml,y0+22],[W-26,y0+22]],P.mut,1.5);spring(x,ml,y0,bx-20,y0,14,7,P.ink);box(x,bx,y0+2,40,36,P.wave);line(x,[[X0,y0-32],[X0,y0+30]],P.mut,1,[3,4])}
+ line(x,[[0,top],[W,top]],P.line,1);
+ const gl=44,gr=W-16,gt=top+18,gb=H-28,y0=(gt+gb)/2,K=(gb-gt)/2/(A0*1.08),t0=Math.max(0,el-20),X=t=>gl+(gr-gl)*(t-t0)/20;
+ line(x,[[gl,y0],[gr,y0]],P.line,1);line(x,[[gl,gt],[gl,gb]],P.line,1);txt(x,'s',gl-12,gt+4,P.mut,'center',13,600);
+ for(let k=Math.ceil(t0/2)*2;k<=t0+20;k+=2){const p=X(k);line(x,[[p,y0-3],[p,y0+3]],P.mut,1);txt(x,k+(k>=t0+19?' s':''),p,gb+12,P.mut,'center',11,400)}
+ if(st.env&&st.g>0){for(const sg of[-1,1]){const pts=[];for(let i=0;i<=200;i++){const t=t0+20*i/200;pts.push([X(t),y0-sg*K*A0*Math.exp(-st.g*t)])}line(x,pts,P.w2,1.5,[5,4])}}
+ if(st.env&&st.g===0)for(const sg of[-1,1])line(x,[[gl,y0-sg*K*A0],[gr,y0-sg*K*A0]],P.w2,1.5,[5,4]);
+ line(x,st.hist.map(h=>[X(h[0]),y0-K*h[1]]),P.wave,2.2);
+ const n=st.maxT.length,Tp=n>=2?st.maxT[n-1]-st.maxT[n-2]:0,Td=st.g<w0?TAU/Math.sqrt(w0*w0-st.g*st.g):0;
+ if(n>=2){const a=st.maxT[n-2]-st.tr,b=st.maxT[n-1]-st.tr;if(a>=t0){dbl(x,X(a),X(b),y0-K*st.maxS[n-2]-12,P.ink,'')}}
+ const Em=(w0*w0*st.s*st.s+st.v*st.v)/(w0*w0*A0*A0);
+ setRead('#d6',[['Période propre T₀',nf(TAU/w0,2)+' s'],['Pseudo-période mesurée',Tp?nf(Tp,2)+' s':'…'],['Amplitude actuelle',n?nf(st.maxS[n-1]*100,2)+' cm':nf(A0*100,1)+' cm'],['Constante de temps τ',st.g?nf(1/st.g,1)+' s':'∞'],['E_méc restante',nf(Em*100,0)+' %']]);
+ const v=$('#v6');if(st.g===0){v.className='verdict good';v.textContent='Sans frottement : amplitude constante, énergie conservée.'}else{v.className='verdict';v.textContent='L\'amplitude diminue, mais chaque aller-retour dure toujours ≈ '+nf(Td,2)+' s'+(st.g>.6?' (un peu plus que T₀ : les frottements sont forts).':'.')}
+}};
+}
+
+/* ---------- 7 RESONANCE ---------- */
+{
+const w0=Math.PI,E=.01;
+const st={f:.25,g:.15,sp:1,s:0,v:0,tt:0,ph:0,t:0,run:!reduce,hist:[],cyc:{mx:-1,mn:1},amps:[],pts:[],steady:false,A:0};
+const resetM=()=>{st.amps=[];st.cyc={mx:-1,mn:1};st.steady=false};
+rng('r7-f',st,'f',v=>nf(v,2)+' Hz');rng('r7-g',st,'g',v=>'τ = '+nf(1/v,1)+' s');
+$('#r7-f').addEventListener('input',resetM);$('#r7-g').addEventListener('input',resetM);
+seg('g7-sp',st,'sp');play('b7-play',st);$('#b7-clr').onclick=()=>st.pts=[];
+const Ath=(f,g)=>{const w=TAU*f;return w0*w0*E/Math.sqrt((w0*w0-w*w)**2+4*g*g*w*w)};
+const ca=$('#c7a'),cb=$('#c7b');
+mods.resonance={st,draw(dt){
+ if(dt>0){const h=dt*st.sp,n=Math.ceil(h/.02);for(let i=0;i<n;i++){const hh=h/n,w=TAU*st.f;
+   const p0=st.ph,t0=st.tt;rk((s,v,t)=>-w0*w0*(s-E*Math.sin(p0+w*(t-t0)))-2*st.g*v,st,hh);st.ph+=w*hh;
+   st.cyc.mx=Math.max(st.cyc.mx,st.s);st.cyc.mn=Math.min(st.cyc.mn,st.s);
+   if(Math.floor(st.ph/TAU)!==Math.floor(p0/TAU)){const A=(st.cyc.mx-st.cyc.mn)/2;st.amps.push(A);st.A=A;st.cyc={mx:-1,mn:1};
+    const L=st.amps.length;if(L>=5){const a=st.amps.slice(-3);st.steady=Math.max(...a)-Math.min(...a)<.015*Math.max(...a)}
+    if(st.steady){st.pts=st.pts.filter(p=>!(p.g===st.g&&Math.abs(p.f-st.f)<.006));st.pts.push({f:st.f,g:st.g,A})}}}
+  st.hist.push([st.tt,E*Math.sin(st.ph),st.s]);while(st.hist.length&&st.hist[0][0]<st.tt-8)st.hist.shift()}
+ {const{x,W,H}=fit(ca),dw=Math.min(W*.36,220),cx=dw/2+10,sc=(H*.3)/.18,hookY=56+E*sc*Math.sin(st.ph),yeq=H*.62,my=yeq+st.s*sc;
+  wallH(x,cx-50,cx+50,18);x.beginPath();x.arc(cx,30,10,0,TAU);x.strokeStyle=P.ink;x.lineWidth=1.5;x.stroke();
+  dot(x,cx+10*Math.cos(st.ph-Math.PI/2),30+10*Math.sin(st.ph-Math.PI/2),3,P.w2);line(x,[[cx,40],[cx,hookY]],P.w2,3);
+  spring(x,cx,hookY,cx,my-18,16,9,P.ink);box(x,cx,my,40,36,P.wave);
+  line(x,[[cx-36,yeq],[cx+36,yeq]],P.mut,1,[3,4]);txt(x,'excitateur',cx+18,40,P.w2,'left',12,600);
+  const gl=dw+30,gr=W-14,X=t=>gl+(gr-gl)*(1-(st.tt-t)/8),y0=H/2,K=(H/2-14)/.18;
+  line(x,[[gl,y0],[gr,y0]],P.line,1);line(x,[[gl,10],[gl,H-10]],P.line,1);
+  line(x,st.hist.map(h=>[X(h[0]),y0-K*h[1]]),P.w2,2);line(x,st.hist.map(h=>[X(h[0]),y0-K*h[2]]),P.wave,2.2);
+  txt(x,'temps →',gr,H-10,P.mut,'right',11,400)}
+ {const{x,W,H}=fit(cb),gl=46,gr=W-14,gt=16,gb=H-30,Amax=.18,X=f=>gl+(gr-gl)*f,Y=a=>gb-(gb-gt)*Math.min(a,Amax)/Amax;
+  line(x,[[gl,gb],[gr,gb]],P.line,1);line(x,[[gl,gt],[gl,gb]],P.line,1);
+  for(let k=0;k<=10;k++){const p=X(k/10);line(x,[[p,gb],[p,gb+4]],P.mut,1);if(k%2===0)txt(x,nf(k/10,1)+(k===10?' Hz':''),p,gb+15,P.mut,k===10?'right':'center',11,400)}
+  for(let a=5;a<=15;a+=5){txt(x,a+' cm',gl-6,Y(a/100),P.mut,'right',11,400);line(x,[[gl,Y(a/100)],[gr,Y(a/100)]],P.line,.5,[2,4])}
+  txt(x,'amplitude',gl+6,gt,P.mut,'left',12,500);
+  line(x,[[X(.5),gt],[X(.5),gb]],P.mut,1,[4,4]);txt(x,'f₀',X(.5)+5,gb-10,P.mut,'left',13,600);
+  const pts=[];for(let i=1;i<=300;i++){const f=i/300;pts.push([X(f),Y(Ath(f,st.g))])}line(x,pts,P.wave,1.5,[1,0]);
+  x.globalAlpha=.35;line(x,pts,P.wave,6);x.globalAlpha=1;
+  line(x,[[X(st.f),gt],[X(st.f),gb]],P.w2,1.5);
+  for(const p of st.pts)dot(x,X(p.f),Y(p.A),p.g===st.g?5:4,p.g===st.g?P.acc:P.mut)}
+ setRead('#d7',[['f excitateur',nf(st.f,2)+' Hz'],['f₀ (fréquence propre)','0,50 Hz'],['Amplitude excitateur','1,0 cm'],['Amplitude résonateur',st.amps.length?nf(st.A*100,1)+' cm':'…'],['Régime',st.steady?'établi':'transitoire']]);
+ const v=$('#v7'),near=Math.abs(st.f-.5)<.03;
+ v.className='verdict'+(st.steady?(near?' bad':' good'):'');
+ v.textContent=!st.steady?'Régime transitoire : attends que l\'amplitude se stabilise…':(near?'Résonance ! ':'')+'Régime établi : le résonateur vibre à '+nf(st.f,2)+' Hz (la fréquence de l\'excitateur), amplitude '+nf(st.A*100,1)+' cm.';
+}};
+}
+
+/* ---------- AIDE / FAQ ---------- */
+{
+const F=[
+['caracteristiques','Quelle est la différence entre élongation et amplitude ?','L\'élongation <i>s</i> change à chaque instant et peut être négative : c\'est la position du solide par rapport à O. L\'amplitude <i>s</i><sub>m</sub> est un seul nombre, toujours positif : la plus grande valeur que prend |<i>s</i>|.','Regarde le compteur « Élongation » et la ligne pointillée « +s_m ».'],
+['caracteristiques','Une oscillation, c\'est un aller ou un aller-retour ?','Un aller-retour complet : le solide revient au même endroit, <b>dans le même sens</b>. Partir de +<i>s</i><sub>m</sub>, aller à −<i>s</i><sub>m</sub> et revenir à +<i>s</i><sub>m</sub>, c\'est une oscillation. Passer deux fois par O ne suffit pas à dire qu\'une période s\'est écoulée : il faut aussi le même sens de passage.','Sur l\'enregistrement, la flèche T relie deux maxima voisins.'],
+['caracteristiques','Pourquoi mesurer plusieurs oscillations au chronomètre ?','Ton temps de réaction (environ 0,2 s) fausse le début et la fin de la mesure. Sur 10 oscillations, cette erreur est divisée par 10 quand tu calcules <i>T</i>.',''],
+['caracteristiques','Si je lâche le solide de plus loin, oscille-t-il plus vite ?','Il va plus vite (vitesse plus grande), mais il a plus de chemin à faire. Pour un oscillateur harmonique, les deux effets se compensent exactement : la période ne change pas.','Lâche le solide de 2 cm, puis de 12 cm, et compare la période mesurée.'],
+['rappel','Pourquoi y a-t-il un signe « − » dans F = −C·s ?','Il traduit le mot « rappel » : la force est toujours dirigée vers O. Si <i>s</i> &gt; 0 (à droite), la force pointe vers la gauche (<i>F</i> &lt; 0), et inversement.','Observe la flèche rouge qui change de sens en passant par O.'],
+['rappel','Que veut dire « oscillateur harmonique » ?','C\'est un oscillateur dont la force de rappel est <b>proportionnelle</b> à l\'élongation. Sur le graphique <i>F</i>(<i>s</i>), on obtient une droite qui passe par l\'origine. Conséquence : l\'équation horaire est une sinusoïde et la période ne dépend pas de l\'amplitude.',''],
+['rappel','Pourquoi le pendule simple n\'est-il pas toujours harmonique ?','Sa force de rappel vaut −<i>m g</i> sin α, et sin α n\'est pas proportionnel à α. Pour de petits angles, sin α ≈ α (en radians) et la force devient presque proportionnelle à <i>s</i>.','Passe à 60° puis à 5° et compare la courbe bleue et la droite pointillée.'],
+['rappel','Pourquoi faut-il mettre l\'angle en radians ?','L\'approximation sin α ≈ α et la relation <i>s</i> = <i>L</i>·α ne sont vraies qu\'avec α en radians. Rappel : 180° = π rad, donc 0,1 rad ≈ 5,7°.',''],
+['rappel','Où sont le poids et la réaction pour le pendule élastique ?','Ils sont verticaux, perpendiculaires au mouvement. Ils se compensent et n\'ont aucune composante le long de la trajectoire : ils ne rappellent pas le solide. Seule la tension du ressort le fait.',''],
+['horaire','À quoi sert le cercle ?','Un point qui tourne à vitesse constante sur un cercle de rayon <i>s</i><sub>m</sub>, vu de profil, monte et descend exactement comme <i>s</i><sub>m</sub> sin(ω<i>t</i> + φ). L\'angle du point est la phase ω<i>t</i> + φ, et ω est sa vitesse de rotation en rad/s.','Suis le petit carré rouge sur l\'axe : il fait le même mouvement que la courbe.'],
+['horaire','Comment trouver φ à partir des conditions initiales ?','Regarde où est le solide à <i>t</i> = 0 et dans quel sens il part. Écris <i>s</i><sub>0</sub> = <i>s</i><sub>m</sub> sin φ et <i>v</i><sub>0</sub> = <i>s</i><sub>m</sub>ω cos φ. Le signe de <i>v</i><sub>0</sub> te dit si cos φ est positif ou négatif.','Fais le défi dans le panneau de droite.'],
+['horaire','Où la vitesse est-elle maximale ?','En O. C\'est là que la courbe <i>s</i>(<i>t</i>) est la plus raide. Aux extrémités, la courbe est « plate » : la vitesse est nulle, le solide fait demi-tour.','Affiche v(t) : ses maxima tombent sur les passages de s(t) par zéro.'],
+['horaire','Pourquoi a = −ω²·s ?','En dérivant deux fois <i>s</i><sub>m</sub> sin(ω<i>t</i> + φ), on retrouve la même sinusoïde multipliée par −ω². L\'accélération est donc toujours opposée à l\'élongation : maximale aux extrémités, nulle en O.','Affiche a(t) : elle est l\'image de s(t) retournée.'],
+['horaire','Ma calculatrice donne une mauvaise valeur pour sin(ωt + φ)…','Vérifie qu\'elle est en mode <b>radians</b> (RAD). Dans l\'équation horaire, ω<i>t</i> + φ est en radians.',''],
+['periode','Pourquoi la masse ne compte-t-elle pas pour le pendule simple ?','Une masse plus grande est plus fortement attirée par la Terre (rappel plus fort), mais elle est aussi plus difficile à accélérer (plus d\'inertie). Les deux effets sont proportionnels à <i>m</i> et se compensent.','Change m pour B : la période ne bouge pas.'],
+['periode','Je double la masse : pourquoi T n\'est-elle pas doublée ?','À cause de la racine : <i>T</i> = 2π√(<i>m</i>/<i>k</i>). Doubler <i>m</i> multiplie <i>T</i> par √2 ≈ 1,41. Pour doubler <i>T</i>, il faut multiplier <i>m</i> par 4.','Règle m = 1600 g pour B (4 fois la référence) et lis le rapport.'],
+['periode','Pourquoi un pendule oscille-t-il plus lentement sur la Lune ?','La pesanteur y est plus faible (<i>g</i> ≈ 1,6 N/kg) : le rappel est plus faible. Comme <i>T</i> = 2π√(<i>L</i>/<i>g</i>), <i>T</i> augmente.','Envoie B sur la Lune, puis sur Jupiter.'],
+['periode','Qu\'est-ce que la pulsation propre ?','C\'est ω = √(<i>C</i>/<i>m</i>), fixée par l\'oscillateur lui-même (raideur, masse, longueur, pesanteur). L\'amplitude et la phase initiale, elles, dépendent seulement de la façon dont on lance l\'oscillateur.',''],
+['energie','Pourquoi E_p = ½·C·s² et pas C·s² ?','L\'énergie potentielle est le travail qu\'il faut fournir pour écarter le solide. La force à vaincre augmente de 0 à <i>C s</i> : en moyenne, elle vaut la moitié de <i>C s</i>. Sur le graphique <i>F</i>(<i>s</i>), c\'est l\'aire d\'un triangle.',''],
+['energie','Où l\'énergie cinétique est-elle maximale ?','En O, là où <i>E</i><sub>p</sub> = 0 : toute l\'énergie mécanique est alors cinétique. Aux extrémités, c\'est l\'inverse.','Observe le segment orange sur la parabole.'],
+['energie','Comment calculer l\'amplitude à partir d\'un lancer avec vitesse ?','Calcule l\'énergie mécanique au lancer : <i>E</i> = ½<i>m v</i><sub>0</sub>² + ½<i>C s</i><sub>0</sub>². Aux extrémités, toute cette énergie est potentielle : ½<i>C s</i><sub>m</sub>² = <i>E</i>, donc <i>s</i><sub>m</sub> = √(2<i>E</i>/<i>C</i>).',''],
+['energie','Si je double l\'amplitude, l\'énergie double-t-elle ?','Non, elle est multipliée par 4, car <i>E</i> = ½<i>C s</i><sub>m</sub>². La vitesse maximale, elle, double.','Passe de 4 cm à 8 cm et compare E_méc.'],
+['amorties','Pourquoi parle-t-on de pseudo-période ?','Le mouvement ne se répète pas exactement, puisque l\'amplitude diminue : ce n\'est pas une vraie période. Mais la durée de chaque aller-retour reste la même : on l\'appelle pseudo-période.','Compare les pseudo-périodes mesurées au fil du temps.'],
+['amorties','L\'énergie perdue disparaît-elle ?','Non. Elle est transformée en énergie thermique par les frottements : le système et l\'air qui l\'entoure s\'échauffent très légèrement. L\'énergie totale est conservée.',''],
+['amorties','Que représente τ ?','La constante de temps de l\'amortissement : après une durée τ, l\'amplitude n\'est plus que 37 % (1/e) de sa valeur de départ. Plus τ est petit, plus l\'amortissement est rapide.','Règle des frottements forts et regarde l\'enveloppe pointillée.'],
+['resonance','Pourquoi le résonateur vibre-t-il à la fréquence de l\'excitateur et pas à la sienne ?','Au début (régime transitoire), les deux mouvements se mélangent. Les frottements font disparaître peu à peu les oscillations propres. Il ne reste que celles imposées par l\'excitateur : c\'est le régime établi.','Change f et observe la courbe bleue se « caler » sur la courbe orange.'],
+['resonance','La résonance a-t-elle lieu exactement à f₀ ?','Presque. Avec des frottements faibles, le maximum est très proche de <i>f</i><sub>0</sub>. Avec des frottements forts, il se décale un peu vers les basses fréquences et devient moins net.','Compare le sommet de la courbe pour deux réglages de frottements.'],
+['resonance','Résonance aiguë ou floue : comment les distinguer ?','Aiguë : pic haut et étroit, obtenu avec peu de frottements. Floue : courbe large et basse, avec beaucoup de frottements. Les amortisseurs servent justement à rendre la résonance floue.','Mesure quelques points, augmente les frottements et recommence : les anciens points restent en gris.'],
+['resonance','Pourquoi l\'amplitude est-elle environ 1 cm pour une fréquence très basse ?','Si l\'excitateur bouge très lentement, le résonateur le suit simplement, comme une masse au bout d\'une ficelle : il reproduit son mouvement de 1 cm. À fréquence très élevée, au contraire, il n\'a pas le temps de suivre et reste presque immobile.','Règle f = 0,05 Hz, puis f = 1 Hz.']
+];
+const have=new Set([...document.querySelectorAll('.sec')].map(s=>s.dataset.k));
+const FA=F.filter(f=>have.has(f[0]));
+const tn={caracteristiques:'Caractéristiques',rappel:'Force de rappel',horaire:'Équation horaire',periode:'Période propre',energie:'Énergie',amorties:'Amorties',resonance:'Résonance'};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/<[^>]+>/g,'');
+const item=(f,tag)=>`<details><summary>${f[1]}${tag?`<span class="tg">· ${tn[f[0]]}</span>`:''}</summary><div><p>${f[2]}</p>${f[3]?`<p class="try">Essaie : ${f[3]}${tag?` <a href="#${f[0]}">Aller à l'onglet</a>`:''}</p>`:tag?`<p><a href="#${f[0]}">Aller à l'onglet</a></p>`:''}</div></details>`;
+for(const box of document.querySelectorAll('.faq[data-topic]')){
+ const t=box.dataset.topic;
+ box.innerHTML=`<h3>Je n'ai pas compris…</h3><p>Les questions que les élèves se posent souvent. Clique sur une question, ou cherche un mot dans tout le chapitre.</p><input type="search" aria-label="Chercher dans l'aide" placeholder="Un mot : amplitude, phase, résonance…"><div class="fl"></div>`;
+ const inp=box.querySelector('input'),fl=box.querySelector('.fl');
+ const show=()=>{const q=norm(inp.value.trim());if(!q){fl.innerHTML=FA.filter(f=>f[0]===t).map(f=>item(f,false)).join('');return}
+  const words=q.split(/\s+/);const hits=FA.filter(f=>{const s=norm(f[1]+' '+f[2]+' '+f[3]);return words.every(w=>s.includes(w))}).sort((a,b)=>(b[0]===t)-(a[0]===t));
+  fl.innerHTML=hits.length?hits.map(f=>item(f,f[0]!==t)).join(''):'<div class="none">Rien trouvé. Essaie un autre mot, ou pose la question en classe !</div>'};
+ inp.addEventListener('input',show);show();
+}
+}
+
+/* ---------- QUIZ ---------- */
+const Q=[
+['caracteristiques','Un métronome fait 12 allers-retours en 9,0 s. Sa période vaut…',['0,75 s','1,33 s','108 s','0,083 s'],'T = 9,0 s / 12 = 0,75 s (et f = 1/T ≈ 1,33 Hz).'],
+['caracteristiques','Un solide oscille sur un segment de 10 cm centré sur sa position d\'équilibre. Son amplitude vaut…',['5 cm','10 cm','20 cm','2,5 cm'],'L\'amplitude va du centre O à une extrémité : la moitié du segment.'],
+['caracteristiques','Une oscillation de fréquence 4 Hz a une période de…',['0,25 s','4 s','2 s','0,5 s'],'T = 1/f = 1/4 = 0,25 s.'],
+['rappel','Le graphique F_τ(s) d\'un oscillateur est une droite décroissante passant par l\'origine. L\'oscillateur est…',['harmonique','non harmonique','impossible à dire'],'F_τ = −C·s avec C > 0 : c\'est la définition de l\'oscillateur harmonique.'],
+['rappel','Pour quel pendule simple l\'approximation harmonique est-elle la meilleure ?',['α_m = 3°','α_m = 30°','α_m = 60°','elle est la même pour tous'],'3° ≈ 0,05 rad < 0,1 rad : sin α ≈ α est une très bonne approximation.'],
+['rappel','Un ressort de raideur 25 N/m est allongé de 4,0 cm. Intensité de la force de rappel ?',['1,0 N','100 N','0,16 N','6,25 N'],'|F| = k·|s| = 25 × 0,040 = 1,0 N.'],
+['rappel','Pour un pendule simple de longueur L, le coefficient C vaut (petits angles)…',['m·g / L','m·g·L','L / g','k'],'F_τ ≈ −m·g·α = −(m·g/L)·s.'],
+['horaire','s(t) = 0,04 sin(5t + π/2) en SI. À t = 0, le solide est…',['à +4 cm, immobile','en O, partant vers +','à −4 cm, immobile','en O, partant vers −'],'s₀ = 0,04·sin(π/2) = +0,04 m et v₀ = s_m·ω·cos(π/2) = 0.'],
+['horaire','Pour s(t) = 0,04 sin(5t + π/2), la vitesse maximale vaut…',['0,20 m/s','0,04 m/s','1,0 m/s','5 m/s'],'v_m = s_m·ω = 0,04 × 5 = 0,20 m/s.'],
+['horaire','À t = 0, le solide passe par O en allant vers les s négatifs. Phase initiale ?',['π','0','π/2','−π/2'],'s₀ = 0 donc sin φ = 0 ; v₀ < 0 donc cos φ < 0 : φ = π.'],
+['horaire','Où l\'accélération d\'un oscillateur harmonique est-elle nulle ?',['en O','aux extrémités','nulle part','partout'],'a = −ω²·s : nulle quand s = 0.'],
+['horaire','Une oscillation a une période de 0,50 s. Sa pulsation vaut…',['12,6 rad/s','2,0 rad/s','3,14 rad/s','0,08 rad/s'],'ω = 2π/T = 2π/0,50 ≈ 12,6 rad/s.'],
+['periode','On multiplie par 4 la masse d\'un pendule élastique. Sa période…',['double','est multipliée par 4','est divisée par 2','ne change pas'],'T = 2π√(m/k) : √4 = 2.'],
+['periode','On double la masse d\'un pendule simple. Sa période…',['ne change pas','est multipliée par √2','double','est divisée par √2'],'T = 2π√(L/g) ne dépend pas de la masse.'],
+['periode','Un pendule simple bat la seconde sur Terre (T = 2 s). Sur la Lune, sa période serait…',['plus grande','plus petite','la même'],'g est plus petit sur la Lune ; T = 2π√(L/g) augmente.'],
+['periode','Masse 250 g, ressort 10 N/m. Période ?',['0,99 s','0,16 s','3,14 s','6,28 s'],'T = 2π√(0,25/10) = 2π × 0,158 ≈ 0,99 s.'],
+['periode','On double l\'amplitude d\'un pendule élastique. Sa période…',['ne change pas','double','est multipliée par √2'],'Pour un oscillateur harmonique, T ne dépend pas de l\'amplitude.'],
+['energie','Ressort 50 N/m, amplitude 4,0 cm. Énergie mécanique (sans frottement) ?',['40 mJ','80 mJ','1,0 J','2,0 mJ'],'E = ½·k·s_m² = 0,5 × 50 × 0,04² = 0,040 J.'],
+['energie','Au passage par la position d\'équilibre…',['l\'énergie cinétique est maximale','l\'énergie potentielle est maximale','l\'énergie mécanique est nulle'],'En O, E_p = 0 : toute l\'énergie est cinétique.'],
+['energie','On triple l\'amplitude d\'un oscillateur harmonique. Son énergie mécanique est multipliée par…',['9','3','√3','6'],'E = ½·C·s_m² : 3² = 9.'],
+['amorties','Avec des frottements faibles, au cours du temps…',['l\'amplitude diminue et la pseudo-période reste constante','l\'amplitude et la période diminuent','l\'amplitude reste constante et la période augmente'],'L\'énergie diminue donc s_m aussi ; la durée d\'un aller-retour ne change pas.'],
+['amorties','L\'énergie mécanique perdue par un oscillateur amorti…',['est transformée en énergie thermique','disparaît','est transformée en énergie potentielle'],'Les frottements transforment l\'énergie mécanique en énergie thermique.'],
+['resonance','Un oscillateur de fréquence propre 2 Hz est excité à 5 Hz. En régime établi, il oscille à…',['5 Hz','2 Hz','3 Hz','7 Hz'],'En oscillations forcées, le résonateur vibre à la fréquence de l\'excitateur.'],
+['resonance','La résonance se produit quand…',['la fréquence de l\'excitateur est proche de la fréquence propre','l\'excitateur a une grande amplitude','les frottements sont grands'],'L\'amplitude est maximale pour f ≈ f₀.'],
+['resonance','On ajoute des amortisseurs à un oscillateur. Sa courbe de résonance devient…',['plus aplatie, avec un maximum plus faible','plus pointue, avec un maximum plus grand','identique'],'Plus de frottements : résonance floue.'],
+['resonance','Des soldats rompent le pas pour traverser un pont. Pourquoi ?',['pour ne pas exciter le pont à sa fréquence propre','pour aller plus vite','pour réduire leur poids'],'Des pas cadencés forment un excitateur périodique qui pourrait mettre le pont en résonance.']
+];
+let ans={};try{ans=JSON.parse(localStorage.getItem('osc-quiz-1cb_1cc')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('osc-quiz-1cb_1cc',JSON.stringify(ans))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names={caracteristiques:'Caractéristiques',rappel:'Force de rappel',horaire:'Équation horaire',periode:'Période propre',energie:'Énergie',amorties:'Amorties',resonance:'Résonance'};
+const order=Q.map(q=>q[2].map((_,j)=>j).sort(()=>Math.random()-.5));
+function card(i,tag){const q=Q[i],a=ans[i];return `<div class="q" data-i="${i}">${tag?`<div class="tag">${names[q[0]]}</div>`:''}<p>${esc(q[1])}</p><div class="opts">${order[i].map(j=>`<button data-j="${j}" class="${a===undefined?'':j===0?'right':j===a?'wrong':''}" ${a!==undefined?'aria-disabled="true"':''}>${esc(q[2][j])}</button>`).join('')}</div>${a!==undefined?`<p class="ex">${a===0?'Exact. ':'Pas tout à fait. '}${esc(q[3])}</p>`:''}</div>`}
+function renderQ(){for(const b of document.querySelectorAll('.qz[data-topic]')){const t=b.dataset.topic;b.innerHTML='<h3>Vérifie-toi</h3><div class="qs">'+Q.map((q,i)=>q[0]===t?card(i):'').join('')+'</div>'}
+ $('#qall').innerHTML=Q.map((q,i)=>card(i,true)).join('');const done=Object.keys(ans).length,ok=Object.values(ans).filter(v=>v===0).length;$('#sc').textContent=ok+' / '+Q.length;$('#sc-t').textContent=done?`${done} question${done>1?'s':''} répondue${done>1?'s':''} sur ${Q.length}`:'Réponds aux questions ci-dessous, ou dans chaque onglet.'}
+document.addEventListener('click',e=>{const b=e.target.closest('.q .opts button');if(!b)return;const i=+b.closest('.q').dataset.i;if(ans[i]!==undefined)return;ans[i]=+b.dataset.j;save();renderQ()});
+$('#sc-r').onclick=()=>{ans={};save();renderQ()};
+renderQ();
+mods.quiz={st:{run:false,t:0},draw(){}};
+
+/* ---------- ROUTING + LOOP ---------- */
+function show(){let k=location.hash.slice(1);if(!mods[k])k='caracteristiques';cur=k;for(const s of document.querySelectorAll('.sec'))s.hidden=s.dataset.k!==k;for(const a of document.querySelectorAll('#tabs a')){const on=a.getAttribute('href')==='#'+k;on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');if(on)a.scrollIntoView({block:'nearest',inline:'nearest'})}}
+addEventListener('hashchange',()=>{show();scrollTo({top:0})});show();
+let lastT=performance.now();
+function loop(ts){const dt=Math.min(.05,Math.max(0,(ts-lastT)/1000));lastT=ts;const m=mods[cur];if(m){if(m.st.run)m.st.t+=dt;try{m.draw(m.st.run?dt:0)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
