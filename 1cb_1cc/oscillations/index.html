@@ -177,7 +177,7 @@ footer{color:var(--mut);font-size:13px;max-width:1240px;margin:0 auto;padding:0 
 <section class="sec" id="s-rappel" data-k="rappel" hidden>
 <div class="hd"><h2>La force de rappel</h2><p>La force qui ramène toujours le solide vers sa position d'équilibre. Est-elle proportionnelle à l'élongation ?</p></div>
 <div class="lab">
-<div class="stack"><div class="stage"><canvas id="c2a"></canvas></div><div class="stage sm"><canvas id="c2b"></canvas></div><p class="cap">En haut : les forces sur le solide (la force de rappel en rouge). En bas : force de rappel <i>F</i><sub>τ</sub> en fonction de l'élongation <i>s</i> (axes fixes) ; la partie en bleu foncé est celle que le solide parcourt, entre −<i>s</i><sub>m</sub> et +<i>s</i><sub>m</sub>.</p></div>
+<div class="stack"><div class="stage"><canvas id="c2a"></canvas></div><div class="stage sm"><canvas id="c2b"></canvas><div id="z2" role="group" aria-label="Zoom du graphique" style="position:absolute;left:8px;top:8px;display:flex;gap:4px;align-items:center"><button type="button" data-z="in" aria-label="Zoomer" style="min-height:32px;min-width:36px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer">+</button><button type="button" data-z="out" aria-label="Dézoomer" style="min-height:32px;min-width:36px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer">−</button><button type="button" data-z="fit" style="min-height:32px;min-width:36px;padding:0 9px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer">Ajuster</button><span id="z2-o" style="font:500 12px Inter,system-ui,sans-serif;color:var(--mut);margin-left:2px"></span></div></div><p class="cap">En haut : les forces sur le solide (la force de rappel en rouge). En bas : force de rappel <i>F</i><sub>τ</sub> en fonction de l'élongation <i>s</i> (axes fixes) ; la partie en bleu foncé est celle que le solide parcourt, entre −<i>s</i><sub>m</sub> et +<i>s</i><sub>m</sub>. Zoom : boutons + / − / Ajuster, ou deux doigts sur le graphique.</p></div>
 <aside class="panel">
 <div class="seg" id="g2-sys" role="group" aria-label="Système"><button data-v="ela" aria-pressed="true">Pendule élastique</button><button data-v="pen" aria-pressed="false">Pendule simple</button></div>
 <div class="ctl" id="w2-ac"><label for="r2-ac">Amplitude <output id="r2-ac-o"></output></label><input type="range" id="r2-ac" min="1" max="10" step="0.5" value="8"></div>
@@ -489,8 +489,17 @@ const st={sys:'ela',ac:8,ad:40,s:.08,v:0,tt:0,t:0,run:!reduce,maxT:[],lastV:0};
 const reset=()=>{if(st.sys==='ela'){st.s=st.ac/100}else{st.s=st.ad*Math.PI/180}st.v=0;st.maxT=[];st.lastV=0};
 rng('r2-ac',st,'ac',v=>nf(v,1)+' cm');rng('r2-ad',st,'ad',v=>v+'° = '+nf(v*Math.PI/180,2)+' rad');
 $('#r2-ac').addEventListener('input',reset);$('#r2-ad').addEventListener('input',reset);
-seg('g2-sys',st,'sys',()=>{$('#w2-ac').hidden=st.sys!=='ela';$('#w2-ad').hidden=st.sys==='ela';reset()});play('b2-play',st);reset();
+seg('g2-sys',st,'sys',()=>{$('#w2-ac').hidden=st.sys!=='ela';$('#w2-ad').hidden=st.sys==='ela';st.zoom=1;reset()});play('b2-play',st);reset();
 const ca=$('#c2a'),cb=$('#c2b');
+/* zoom du graphique F(s) : boutons et pincement à deux doigts */
+st.zoom=1;const zClamp=v=>Math.min(64,Math.max(1,v));
+const zFit=()=>{const sm=st.sys==='ela'?st.ac/100:Lp*st.ad*Math.PI/180,full=st.sys==='ela'?.11:Lp*1.75;st.zoom=zClamp(full/(sm*1.25))};
+$('#z2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.z;if(k==='in')st.zoom=zClamp(st.zoom*2);else if(k==='out')st.zoom=zClamp(st.zoom/2);else zFit()});
+{const pts=new Map();let d0=0,z0=1;const dist=()=>{const[a,b]=[...pts.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ cb.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){d0=dist();z0=st.zoom}});
+ cb.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2&&d0>10){st.zoom=zClamp(z0*dist()/d0);e.preventDefault()}});
+ for(const ev of['pointerup','pointercancel','pointerleave'])cb.addEventListener(ev,e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0});
+ cb.addEventListener('wheel',e=>{e.preventDefault();st.zoom=zClamp(st.zoom*Math.exp(-e.deltaY*.002))},{passive:false})}
 mods.rappel={st,draw(dt){
  const ela=st.sys==='ela';
  if(dt>0){if(ela)hstep(st,Math.sqrt(K/M),dt);else rk(a=>-g/Lp*Math.sin(a),st,dt);if(st.v*st.lastV<0&&st.v<0)st.maxT.push(st.t);if(st.v!==0)st.lastV=st.v}
@@ -515,21 +524,28 @@ mods.rappel={st,draw(dt){
    const Pn=S*Math.cos(a);line(x,[[mx,my],[mx+Pn*Math.sin(a),my+Pn*Math.cos(a)]],P.mut,1,[3,3]);
    dot(x,mx,my,11,P.wave);txt(x,'α',ox+14,oy+36,P.mut,'left',14,600);
    txt(x,'s = L·α (arc rouge)',14,H-16,P.acc,'left',12,500)}}
- {const{x,W,H}=fit(cb),ml=46,mr=18,mt=16,mb=26;
-  /* axes fixes : seule la portion parcourue (entre −s_m et +s_m) change avec l'amplitude */
-  const xr=ela?.11:Lp*1.75,Fm=ela?K*.11*1.1:mp*g*1.15,smA=ela?st.ac/100:Lp*st.ad*Math.PI/180;
+ {const{x,W,H}=fit(cb),ml=46,mr=18,mt=16,mb=26,z=st.zoom;
+  /* axes fixes (zoom réglable) : seule la portion parcourue (entre −s_m et +s_m) change avec l'amplitude */
+  const xr=(ela?.11:Lp*1.75)/z,Fm=(ela?K*xr:mp*g*Math.sin(Math.min(xr/Lp,Math.PI/2)))*1.15,smA=ela?st.ac/100:Lp*st.ad*Math.PI/180;
   const X=s=>ml+(W-ml-mr)*(s+xr)/(2*xr),y0=mt+(H-mt-mb)/2,Y=f=>y0-f/Fm*((H-mt-mb)/2);
   const Ff=s=>ela?-K*s:-mp*g*Math.sin(s/Lp);
+  const nice=r=>{const p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p};
+  const dec=st_=>Math.max(0,-Math.floor(Math.log10(st_)+1e-9));
+  const sU=ela?100:1,sT=nice(xr*sU/2.6)/sU,fT=nice(Fm/2.2);
   line(x,[[ml,y0],[W-mr,y0]],P.line,1);line(x,[[X(0),mt-6],[X(0),H-mb+4]],P.line,1);
-  const sT=ela?.05:.5,fT=ela?.2:1;
-  for(let v=-Math.floor(xr/sT)*sT;v<=xr+1e-9;v+=sT){if(Math.abs(v)<1e-9)continue;const p=X(v);line(x,[[p,y0-3],[p,y0+3]],P.mut,1);txt(x,ela?nf(v*100,0):nf(v,1),p,y0+14,P.mut,'center',11,400)}
-  for(let f=-Math.floor(Fm/fT)*fT;f<=Fm+1e-9;f+=fT){if(Math.abs(f)<1e-9)continue;const q=Y(f);line(x,[[X(0)-3,q],[X(0)+3,q]],P.mut,1);txt(x,nf(f,1),X(0)-6,q,P.mut,'right',11,400)}
+  for(let k=-Math.floor(xr/sT);k*sT<=xr+1e-12;k++){if(k===0)continue;const v=k*sT,p=X(v);line(x,[[p,y0-3],[p,y0+3]],P.mut,1);txt(x,nf(v*sU,dec(sT*sU)),p,y0+14,P.mut,'center',11,400)}
+  for(let k=-Math.floor(Fm/fT);k*fT<=Fm+1e-12;k++){if(k===0)continue;const f=k*fT,q=Y(f);line(x,[[X(0)-3,q],[X(0)+3,q]],P.mut,1);txt(x,nf(f,dec(fT)),X(0)-6,q,P.mut,'right',11,400)}
   txt(x,ela?'s (cm)':'s (m)',W-mr,mt-2,P.mut,'right',12,600);txt(x,'F_τ (N)',X(0)+8,mt-2,P.mut,'left',12,600);
-  if(!ela){const pts=[];for(let i=0;i<=160;i++){const s=-xr+2*xr*i/160,f=-mp*g*s/Lp;if(Math.abs(f)<=Fm)pts.push([X(s),Y(f)])}line(x,pts,P.mut,1.3,[5,4]);txt(x,'−(mg/L)·s',X(-.62*Lp),Y(Fm*.97),P.mut,'left',12,500)}
-  const all=[];for(let i=0;i<=160;i++){const s=-xr+2*xr*i/160;all.push([X(s),Y(Ff(s))])}line(x,all,P.line,2);
-  const seg=[];for(let i=0;i<=100;i++){const s=-smA+2*smA*i/100;seg.push([X(s),Y(Ff(s))])}line(x,seg,P.wave,3.5);
-  for(const sg of[-1,1]){const p=X(sg*smA);line(x,[[p,mt],[p,H-mb+2]],P.acc,1,[3,4]);txt(x,(sg<0?'−':'+')+'s_m',p,H-8,P.acc,'center',12,700)}
-  dot(x,X(sArc),Y(F),6,P.acc)}
+  x.save();x.beginPath();x.rect(ml-4,mt-8,W-ml-mr+8,H-mt-mb+16);x.clip();
+  if(!ela){const pts=[];for(let i=0;i<=160;i++){const s=-xr+2*xr*i/160;pts.push([X(s),Y(-mp*g*s/Lp)])}line(x,pts,P.mut,1.3,[5,4]);}
+  const all=[];for(let i=0;i<=200;i++){const s=-xr+2*xr*i/200;all.push([X(s),Y(Ff(s))])}line(x,all,P.line,2);
+  const a0=Math.max(-smA,-xr*1.05),a1=Math.min(smA,xr*1.05),seg=[];for(let i=0;i<=120;i++){const s=a0+(a1-a0)*i/120;seg.push([X(s),Y(Ff(s))])}line(x,seg,P.wave,3.5);
+  x.restore();
+  for(const sg of[-1,1]){const sv=sg*smA;if(Math.abs(sv)>xr)continue;const p=X(sv);line(x,[[p,mt],[p,H-mb+2]],P.acc,1,[3,4]);txt(x,(sg<0?'−':'+')+'s_m',p,H-8,P.acc,'center',12,700)}
+  if(smA>xr)txt(x,'s_m hors du cadre : dézoome',W-mr,H-8,P.acc,'right',11,600);
+  if(!ela)txt(x,'tirets : −(mg/L)·s',ml,H-mb-8,P.mut,'left',11,500);
+  if(Math.abs(sArc)<=xr)dot(x,X(sArc),Y(F),6,P.acc);
+  $('#z2-o').textContent=z>1.01?'× '+nf(z,z<10?1:0):''}
  if(ela)setRead('#d2',[['Élongation s',nf(st.s*100,1)+' cm'],['F_τ = −k·s',nf(F,2)+' N'],['F_τ / s',Math.abs(st.s)>.002?nf(F/st.s,2)+' N/m':'—'],['C = k',nf(K,1)+' N/m'],['T = 2π√(m/k)',nf(TAU*Math.sqrt(M/K),2)+' s'],['T mesurée',Tm?nf(Tm,2)+' s':'…']]);
  else{const er=Math.abs(st.s)>1e-3?(st.s-Math.sin(st.s))/Math.sin(st.s)*100:0;setRead('#d2',[['α',nf(st.s*180/Math.PI,1)+'° = '+nf(st.s,3)+' rad'],['F_τ = −mg sin α',nf(F,3)+' N'],['Approximation −mg α',nf(-mp*g*st.s,3)+' N'],['Écart sin α / α',nf(Math.abs(er),1)+' %'],['T₀ = 2π√(L/g)',nf(TAU*Math.sqrt(Lp/g),2)+' s'],['T mesurée',Tm?nf(Tm,2)+' s':'…']])}
  const v=$('#v2'),amr=st.ad*Math.PI/180;
