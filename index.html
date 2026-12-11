@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ondes – labo interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1120);--ink:light-dark(#0d1b2a,#e7eef6);--mut:light-dark(#4f6276,#9db0c4);--pan:light-dark(#eef4fa,#111b2d);--line:light-dark(#cfdbe7,#26364f);--wave:light-dark(#1561c4,#5aa9ff)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding:24px}
+main{max-width:640px;width:100%}
+svg{width:100%;height:70px;display:block;margin-bottom:12px}
+h1{font:600 clamp(28px,6vw,40px)/1.15 Sora,system-ui,sans-serif;margin:0 0 8px}
+p{color:var(--mut);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+a{display:block;text-decoration:none;color:inherit;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:20px 22px;transition:border-color .15s,transform .15s}
+a:hover,a:focus-visible{border-color:var(--wave);transform:translateY(-2px)}
+b{display:block;font:600 22px Sora,system-ui,sans-serif;color:var(--wave);margin-bottom:4px}
+span{color:var(--mut);font-size:15px}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 640 70" aria-hidden="true"><path d="M0 35 Q40 5 80 35 T160 35 T240 35 T320 35 T400 35 T480 35 T560 35 T640 35" fill="none" stroke="var(--wave)" stroke-width="3"/></svg>
+<h1>Ondes – labo interactif</h1>
+<p>Choisis ta classe pour ouvrir les simulations, les explications et le quiz.</p>
+<div class="grid">
+<a href="1c/"><b>1C</b><span>Ondes et lumière : propagation, superposition, ondes stationnaires, interférences, diffraction, réseau</span></a>
+<a href="1ci/"><b>1CI</b><span>Ondes : propagation, longueur d'onde, superposition, corde de Melde</span></a>
+</div>
+</main>
+</body>
+</html>
